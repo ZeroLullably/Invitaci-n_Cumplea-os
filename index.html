@@ -93,6 +93,63 @@ nav { max-width: 860px; width: calc(100% - 24px); gap: clamp(22px, 5.2vw, 62px);
   .hero:after { right: 5%; text-shadow: -14px 6px 0 #b5c96e; }
 }
 
+
+
+/* Ajustes responsive v23: conservar escritorio y ordenar la experiencia móvil */
+@media (max-width: 650px) {
+  html { scroll-padding-top: 72px; }
+  .page { padding-left: 8px; padding-right: 8px; padding-bottom: 22px; }
+  nav {
+    width: calc(100% - 12px); max-width: none;
+    justify-content: flex-start; gap: 18px;
+    overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    padding: 11px 14px; margin-bottom: 12px;
+    overscroll-behavior-x: contain;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav a { flex: 0 0 auto; }
+  nav a[href='#confirmar'] { padding: 7px 12px; }
+  section[id] { scroll-margin-top: 76px; }
+  .hero { padding: 22px 5px 18px; }
+  .kicker { margin-top: 12px; margin-bottom: 12px; font-size: 18px; }
+  .title-frame { width: 100%; padding: 48px 10px 19px; border-radius: 34% 34% 30% 30% / 12% 12% 12% 12%; }
+  .title-frame:before { left: 18%; right: 18%; top: -8px; height: 17px; border-width: 5px; }
+  h1 { font-size: clamp(39px, 10.5vw, 52px); line-height: 1.02; letter-spacing: -1.5px; margin-bottom: 17px; }
+  .ribbon { max-width: 94%; padding: 9px 17px; font-size: clamp(16px, 4.4vw, 20px); }
+  .count-wrap { margin-top: 22px; padding: 16px 10px 18px; }
+  .count-title { font-size: 25px; margin-bottom: 10px; }
+  .time { padding: 10px 6px; }
+  .divider { margin: 17px auto 4px; font-size: 29px; }
+  .activity { gap: 13px; padding: 8px 8px 18px; }
+  .activity-heading { margin-bottom: 9px; }
+  .activity p, .section p { font-size: 18px; line-height: 1.38; }
+  .photo-card { max-width: 218px; padding: 10px 10px 23px; }
+  .photo-card .dessert { height: 145px; }
+  .section { padding: 17px 8px 25px; }
+  .section h2 { margin-bottom: 9px; }
+  .details { margin-top: 16px; padding: 12px 8px; max-width: 100%; }
+  .detail { padding: 10px 8px; }
+  .detail .symbol { font-size: 25px; }
+  .detail small { margin: 2px 0; }
+  .blue-note { margin: 18px auto 14px; padding: 16px 13px; border-radius: 27px; }
+  .blue-note h2 { font-size: 25px; line-height: 1.15; }
+  .cta { max-width: 100%; padding: 13px 18px; font-size: 17px; }
+  #ingrediente { padding-top: 14px; }
+  #ingrediente > p { margin-bottom: 14px !important; }
+  .ingredient-card { padding: 18px 14px !important; }
+  #guest-name { font-size: 15px !important; padding: 11px !important; }
+  #ingredient-result { padding: 13px !important; margin-top: 14px !important; font-size: 17px; }
+  .admin-open { max-width: 100%; font-size: 16px; padding: 10px 16px; }
+  .footer { padding: 17px 0 28px; }
+}
+@media (max-width: 380px) {
+  nav { gap: 14px; font-size: 13px; }
+  h1 { font-size: clamp(36px, 10vw, 43px); }
+  .activity-heading h2 { font-size: 25px; }
+  .activity-heading .food-icon { font-size: 25px; }
+}
+
 </style>
 </head>
 <body><main class="page">
