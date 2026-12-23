@@ -1,0 +1,138 @@
+/* Estilos de la tarjeta individual extraídos de v46. */
+.assignment-preview-card{position:relative;isolation:isolate;width:100%;min-height:590px;padding:112px 54px 118px;border:0;border-radius:0;background-color:#f8f5df;background-image:linear-gradient(rgba(250,247,229,.58),rgba(250,247,229,.58)),url("../assets/images/fondo-tarjeta.webp");background-position:center;background-size:100% 100%;background-repeat:no-repeat;box-shadow:none;display:flex;flex-direction:column;align-items:center;text-align:center;}
+.assignment-preview-card h5{margin:0 0 16px;font-size:1.12rem;line-height:1.3;color:#34452b;text-align:center;overflow-wrap:anywhere}
+.assignment-preview-card .card-intro{margin:0 0 15px;font-size:1.05rem;line-height:1.35;color:#425337}
+.assignment-preview-card .card-item{width:100%;margin:7px 0;padding:8px 5px;border-bottom:1px solid #c7d39c;font-size:1rem;line-height:1.4;color:#35452c;overflow-wrap:anywhere}
+.assignment-preview-card .card-item strong{display:block;margin-bottom:3px;color:#708b43;font-size:.92rem}
+.assignment-preview-card .card-seal{position:absolute;width:112px;height:112px;object-fit:contain;bottom:34px;left:50%;transform:translateX(-50%);mix-blend-mode:multiply}
+.assignment-preview-card .card-note{margin-top:12px;font-style:italic;font-size:.92rem;color:#65734d}
+@media (max-width:650px){
+.assignment-preview-card{min-height:520px;padding:94px 42px 106px;}
+.assignment-preview-card .card-seal{width:94px;height:94px;bottom:27px}
+}
+.assignment-preview-card {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 360px;
+  min-height: 598px;
+  height: 598px;
+  padding: 112px 54px 118px;
+  border: 0;
+  border-radius: 0;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  color: #36583f;
+}
+.assignment-preview-card h5 {
+  width: 100%;
+  max-width: 88%;
+  margin: 18px auto 20px;
+  font-family: "InviteAesthetic", Georgia, serif !important;
+  font-size: 1.58rem;
+  line-height: 1.2;
+  font-weight: 400;
+  color: #6f936c;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.assignment-preview-card .card-intro {
+  width: 80%;
+  max-width: 310px;
+  margin: 4px auto 20px;
+  font-family: "InviteAppleGaramond", Georgia, serif !important;
+  font-size: 1.12rem;
+  line-height: 1.45;
+  font-weight: 400;
+  color: #557452;
+  text-align: center;
+}
+.assignment-preview-card .card-item {
+  width: 80%;
+  max-width: 310px;
+  margin: 8px auto;
+  padding: 10px 4px;
+  border-bottom: 1px solid #b4c797;
+  font-family: "InviteAppleGaramond", Georgia, serif !important;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  font-weight: 300;
+  color: #7d9d70;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.assignment-preview-card .card-item strong {
+  display: block;
+  margin-bottom: 3px;
+  font-family: "InviteAppleGaramond", Georgia, serif !important;
+  font-size: 1.12rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #718d55;
+}
+.assignment-preview-card .card-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 120px;
+  z-index: 5;
+  margin: 0;
+  font-family: "InviteJellyka", cursive !important;
+  font-size: 3rem;
+  line-height: 1.05;
+  font-weight: 400;
+  font-style: normal;
+  color: #52764b;
+  text-align: center;
+  pointer-events: none;
+}
+.assignment-preview-card .card-seal {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  left: 50%;
+  bottom: 88px;
+  z-index: 3;
+  object-fit: contain;
+  transform: translateX(-50%);
+  mix-blend-mode: multiply;
+}
+@media  (max-width: 650px) {
+.assignment-preview-card {
+    width: 360px;
+    min-width: 360px;
+    height: 598px;
+    min-height: 598px;
+    padding: 112px 54px 118px;
+  }
+}
+html body .assignment-preview-card h5,
+html body .assignment-preview-card .card-name {
+  font-family: "InviteAesthetic", Georgia, serif !important;
+  font-synthesis: none;
+}
+html body .assignment-preview-card .card-intro,
+html body .assignment-preview-card .card-item,
+html body .assignment-preview-card .card-item strong {
+  font-family: "InviteAppleGaramond", Georgia, serif !important;
+  font-synthesis: none;
+}
+html body .assignment-preview-card .card-note {
+  font-family: "Western Choice", Georgia, serif !important;
+  font-synthesis: none;
+}
+html body .assignment-preview-card .card-intro {
+  margin-bottom: 8px !important;
+}
+html body .assignment-preview-card .card-item {
+  margin-top: 4px !important;
+  margin-bottom: 4px !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
