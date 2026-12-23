@@ -21,6 +21,7 @@
       <select id="movie-guest"><option value="">Cargando nombres de invitados…</option></select>
       <div id="movie-rows" class="movie-rows">
         <div class="movie-row">
+          <input class="movie-name" type="text" maxlength="160" placeholder="Nombre de la película" aria-label="Nombre de la película">
           <input class="movie-title" type="url" maxlength="500" placeholder="Pega el enlace de Netflix o Disney+" aria-label="Enlace de Netflix o Disney+">
         </div>
       </div>
@@ -34,13 +35,13 @@
         <p class="movie-list-note">Consulta la lista antes de agregar una película para evitar repetir títulos.</p>
         <div id="movie-list-content" class="movie-list-content" aria-live="polite">Cargando lista…</div>
       </div>
-      <div id="movie-status" role="status" class="movie-status">Puedes guardar hasta dos películas en total. Cada sugerencia queda registrada y no se puede editar.</div>
+      <div id="movie-status" role="status" class="movie-status">Escribe el nombre de la película y pega su enlace de Netflix o Disney+.</div>
     </div>
   </section>
   <div class="divider">✧</div>
   <section class="extras-subsection" id="musica" aria-labelledby="extras-music-title">
     <h2 id="extras-music-title">Música</h2>
-    <p>Comparte canciones para armar la playlist de la fiesta. Pega el enlace de una canción individual de Spotify. Cof cof: si el enlace contiene <code>/intl-es/</code>, elimina esa parte manualmente antes de pegarlo, porque a veces Spotify no detecta la canción. Cof cof.</p>
+    <p>Comparte canciones para armar la playlist de la fiesta. Pega el enlace de una canción individual de Spotify.</p>
     <div class="movie-card music-card">
       <label for="music-guest">Selecciona tu nombre</label>
       <select id="music-guest"><option value="">Cargando nombres de invitados…</option></select>
@@ -55,7 +56,10 @@
         <p class="movie-list-note">Consulta la lista antes de agregar una canción para evitar repetirla.</p>
         <div id="music-list-content" class="movie-list-content" aria-live="polite">Cargando canciones…</div>
       </div>
-      <div id="music-status" class="movie-status" role="status">Cada persona puede sugerir hasta tres canciones.</div>
+      <div id="music-status" class="movie-status" role="status">
+        <span id="music-status-message">Cada persona puede sugerir hasta tres canciones.</span>
+        <span class="music-link-note">Cof cof: si el enlace contiene <code>/intl-es/</code>, elimina esa parte manualmente antes de pegarlo, porque a veces Spotify no detecta la canción. Cof cof.</span>
+      </div>
     </div>
   </section>
   <p class="extras-back"><a href="../">Volver a la invitación</a></p>
