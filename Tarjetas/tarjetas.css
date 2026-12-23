@@ -153,3 +153,17 @@ html body .assignment-preview-card .card-item {
   font-style: normal !important;
   font-weight: 400 !important;
 }
+
+
+/* Contenedor de la consulta individual en la página pública. */
+.public-assignment-card {
+  width: 100%;
+  max-width: 390px;
+  margin: 18px auto 0;
+  display: grid;
+  justify-items: center;
+}
+.public-assignment-card[hidden] { display: none !important; }
+.public-assignment-card .assignment-preview-card {
+  width: 100%;
+}

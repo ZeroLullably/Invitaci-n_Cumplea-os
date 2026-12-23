@@ -1,5 +1,7 @@
 /* Generación de tarjetas individuales. Se carga antes que Admin/admin.js. */
 (function(){
+const scriptUrl = document.currentScript ? document.currentScript.src : document.baseURI;
+const imageRoot = new URL('../assets/images/', scriptUrl);
 function createAssignmentPreviewCard(a){
  const card=document.createElement('article');card.className='assignment-preview-card';
  const title=document.createElement('h5');title.textContent=a.name;
@@ -12,7 +14,7 @@ function createAssignmentPreviewCard(a){
  decor.append(decorLabel,document.createTextNode(a.ingredient2||'Sin asignar'));
  const note=document.createElement('p');note.className='card-note';note.textContent='Gracias';
  const seal=document.createElement('img');seal.className='card-seal';
- seal.src='../assets/images/sello-tarjeta.webp';seal.alt='Sello decorativo';
+ seal.src=new URL('sello-tarjeta.webp', imageRoot).href;seal.alt='Sello decorativo';
  card.append(title,intro,recipe,decor,note,seal);
  return card;
 }

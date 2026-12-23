@@ -5,6 +5,7 @@
 <title>Una invitación especial al cumpleaños de Karen</title>
 <link href="assets/fonts/fonts.css" rel="stylesheet"/>
 <link href="styles.css" rel="stylesheet"/>
+<link href="Tarjetas/tarjetas.css" rel="stylesheet"/>
 </head>
 <body><main class="page">
 <nav><a href="#inicio">Inicio</a><a href="#detalles">Detalles</a><a href="#actividad">Actividad</a><a href="#confirmar">Confirmar</a><a href="#ingrediente">Ingrediente</a></nav>
@@ -20,19 +21,21 @@
 <section class="section" id="ingrediente">
 <div class="divider">✧</div>
 <h2>¿Qué vas a traer?</h2>
-<p style="margin:0 auto 18px">Después del 3 de enero podrás consultar aquí los dos ingredientes que te tocará llevar.</p>
+<p style="margin:0 auto 18px">Selecciona tu nombre para consultar los ingredientes que te tocaron.</p>
 <div class="ingredient-card" style="max-width:520px;margin:0 auto;padding:24px;border:1px solid #d8c58e;border-radius:22px;background:#fffaf0e8;box-shadow:0 8px 20px #5b51301c">
 <label for="guest-name" style="display:block;margin-bottom:10px;font-size:18px">Selecciona tu nombre</label>
-<select disabled="" id="guest-name" style="width:100%;padding:12px;border:1px solid #b4bd69;border-radius:12px;background:#fffdf6;color:#34472b;font-size:16px">
-<option selected="">Las asignaciones se publicarán después del 3 de enero</option>
+<select id="guest-name" style="width:100%;padding:12px;border:1px solid #b4bd69;border-radius:12px;background:#fffdf6;color:#34472b;font-size:16px">
+<option value="">Cargando nombres…</option>
 </select>
 <div id="ingredient-result" role="status" style="margin-top:18px;padding:16px;border-radius:14px;background:#eaf0d5;color:#34472b;line-height:1.5">
-<strong>¡Todavía no hay asignaciones!</strong><br/>
-      De momento aún no sale nada. Vuelve después del 3 de enero para consultar qué te tocó.
-    </div>
+<strong>Vista previa de consulta individual activada.</strong><br/>
+Las asignaciones que se muestran aquí son las guardadas desde el panel privado en este mismo navegador.
+</div>
+<div id="public-assignment-card" class="public-assignment-card" hidden></div>
 </div>
 <div class="admin-entry"><a class="admin-open" href="Admin/index.html">Panel privado de Karen</a></div>
 </section>
 <div class="footer">Con cariño, Karen ✧</div></main>
+<script src="Tarjetas/tarjetas.js"></script>
 <script defer="" src="app.js"></script>
 </body></html>
