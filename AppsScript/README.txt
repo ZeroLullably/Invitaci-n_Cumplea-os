@@ -16,3 +16,7 @@ Para aplicar el cambio:
 4. Guarda y publica una nueva versión de la implementación existente, conservando su URL `/exec`.
 
 No subas la clave privada a GitHub. Sustituye el marcador de `setKarenApiKey()` solamente dentro del editor de Apps Script.
+
+
+## Nueva tabla pública de películas
+La página ahora incluye el botón «Ver películas sugeridas». Para que cargue los títulos y plataformas, publica también la nueva versión de `AppsScript/Code.gs`, que añade la acción pública `publicMovieList`. La tabla muestra título y plataforma, sin exponer quién hizo cada sugerencia.

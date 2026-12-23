@@ -40,6 +40,12 @@
     <div class="movie-actions">
       <button id="movie-add" type="button">+ Agregar película</button>
       <button id="movie-submit" type="button">Guardar mis sugerencias</button>
+      <button id="movie-list-toggle" type="button" aria-expanded="false" aria-controls="movie-list-panel">Ver películas sugeridas</button>
+    </div>
+    <div id="movie-list-panel" class="movie-list-panel" hidden>
+      <h3>Películas que ya sugirieron</h3>
+      <p class="movie-list-note">Consulta la lista antes de agregar una película para evitar repetir títulos.</p>
+      <div id="movie-list-content" class="movie-list-content" aria-live="polite">Cargando lista…</div>
     </div>
     <div id="movie-status" role="status" class="movie-status">Puedes guardar hasta dos películas en total. Cada sugerencia queda registrada y no se puede editar.</div>
   </div>

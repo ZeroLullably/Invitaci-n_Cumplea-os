@@ -3,6 +3,9 @@
   const endpoint = window.KAREN_CONFIG && window.KAREN_CONFIG.SCRIPT_URL;
   const $ = id => document.getElementById(id);
   const rows = $("movie-rows"), status = $("movie-status"), guest = $("movie-guest");
+  const listToggle = $("movie-list-toggle");
+  const listPanel = $("movie-list-panel");
+  const listContent = $("movie-list-content");
   if (!rows || !$("movie-submit") || !guest) return;
   if (!endpoint) {
     guest.innerHTML = '<option value="">No se configuró la conexión</option>';
@@ -45,6 +48,82 @@
     });
   }
 
+  function renderMovieList(movies) {
+    if (!listContent) return;
+
+    listContent.innerHTML = "";
+
+    if (!movies || !movies.length) {
+      const empty = document.createElement("p");
+      empty.className = "movie-list-empty";
+      empty.textContent = "Todavía no hay películas sugeridas. ¡Puedes ser la primera persona en agregar una!";
+      listContent.appendChild(empty);
+      return;
+    }
+
+    const table = document.createElement("table");
+    table.className = "movie-list-table";
+
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    ["Película", "Plataforma"].forEach(label => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      headerRow.appendChild(th);
+    });
+
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+
+    movies.forEach(movie => {
+      const tr = document.createElement("tr");
+      const title = document.createElement("td");
+      const platform = document.createElement("td");
+
+      title.textContent = movie.title || "";
+      platform.textContent = movie.platform || "";
+
+      tr.append(title, platform);
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    listContent.appendChild(table);
+  }
+
+  async function loadMovieList() {
+    if (!listContent) return;
+
+    listContent.textContent = "Cargando películas sugeridas…";
+
+    try {
+      const data = await request({ action: "publicMovieList" });
+      if (!data || !data.ok) {
+        throw new Error(data && data.error || "No se pudo cargar la lista.");
+      }
+      renderMovieList(data.movies || []);
+    } catch (e) {
+      listContent.textContent = e.message || "No se pudo cargar la lista de películas.";
+    }
+  }
+
+  if (listToggle && listPanel) {
+    listToggle.addEventListener("click", async () => {
+      const opening = listPanel.hidden;
+      listPanel.hidden = !opening;
+      listToggle.setAttribute("aria-expanded", String(opening));
+      listToggle.textContent = opening
+        ? "Ocultar películas sugeridas"
+        : "Ver películas sugeridas";
+
+      if (opening) await loadMovieList();
+    });
+  }
+
   function updateButtons() {
     const count = rows.querySelectorAll(".movie-row").length;
     $("movie-add").disabled = remaining <= 0 || count >= remaining;
@@ -78,6 +157,7 @@
       const data = await request({ action: "movieQuota", name });
       if (!data || !data.ok) throw new Error(data && data.error || "No se pudo consultar tu límite.");
       remaining = Math.max(0, 2 - Number(data.savedCount || 0));
+      if (listPanel && !listPanel.hidden) await loadMovieList();
       rows.innerHTML = "";
       if (remaining === 0) {
         updateButtons();

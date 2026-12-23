@@ -47,6 +47,8 @@ function doGet(e) {
       result = submitMovieSuggestions_(String(p.name || ''), String(p.movies || ''));
     } else if (action === 'publicAssignments') {
       result = getPublicAssignments_();
+    } else if (action === 'publicMovieList') {
+      result = getPublicMovieList_();
     } else {
       requireApiKey_(String(p.key || ''));
 
@@ -390,4 +392,41 @@ function submitMovieSuggestions_(name, encodedMovies) {
   } finally {
     lock.releaseLock();
   }
+}
+
+
+// ======================================================
+// 13. LISTA PÚBLICA DE PELÍCULAS SUGERIDAS
+// ======================================================
+
+/**
+ * Devuelve únicamente los títulos y plataformas registrados.
+ * No expone el nombre de quien hizo cada sugerencia.
+ */
+function getPublicMovieList_() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Películas');
+
+  if (!sheet || sheet.getLastRow() < 2) {
+    return { ok: true, movies: [] };
+  }
+
+  const values = sheet
+    .getRange(2, 3, sheet.getLastRow() - 1, 2)
+    .getDisplayValues();
+
+  const movies = values
+    .map(row => ({
+      title: String(row[0] || '').trim(),
+      platform: String(row[1] || '').trim()
+    }))
+    .filter(movie =>
+      movie.title &&
+      ['Disney+', 'Netflix'].includes(movie.platform)
+    );
+
+  return {
+    ok: true,
+    movies: movies
+  };
 }

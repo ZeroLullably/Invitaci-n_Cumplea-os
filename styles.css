@@ -650,3 +650,56 @@ nav a { flex: 0 1 auto; white-space: nowrap; }
   .details-section .details-activity { grid-template-columns: 1fr; gap: 16px; padding: 8px 8px 18px; }
   .details-section .details-activity .photo-card { max-width: 218px; }
 }
+
+
+/* Tabla desplegable de películas sugeridas */
+.movie-list-panel {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #d8c58e;
+  border-radius: 16px;
+  background: #fffdf6;
+  color: #34472b;
+}
+.movie-list-panel[hidden] { display: none !important; }
+.movie-list-panel h3 {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 21px;
+}
+.movie-list-note {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 14px;
+}
+.movie-list-content { overflow-x: auto; }
+.movie-list-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.movie-list-table th,
+.movie-list-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e4dcc0;
+  text-align: left;
+}
+.movie-list-table th {
+  background: #eaf0d5;
+  color: #34472b;
+  font-weight: 700;
+}
+.movie-list-table tr:last-child td { border-bottom: 0; }
+.movie-list-empty {
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+  border-radius: 12px;
+  background: #eaf0d5;
+}
+@media (max-width: 650px) {
+  .movie-list-panel { padding: 12px 9px; }
+  .movie-list-table { font-size: 14px; }
+  .movie-list-table th,
+  .movie-list-table td { padding: 9px 7px; }
+}
