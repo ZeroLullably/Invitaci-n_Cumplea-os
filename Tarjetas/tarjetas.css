@@ -171,12 +171,12 @@ html body .assignment-preview-card .card-item {
 /* Tarjeta de ingredientes: jerarquía y composición centradas. */
 .assignment-preview-card h5 {
   font-size: 1.78rem;
-  margin-top: 58px;
+  margin-top: 78px;
   margin-bottom: 22px;
   text-align: center;
 }
 .assignment-preview-card .card-intro {
-  margin-top: 8px;
+  margin-top: 28px;
   margin-bottom: 18px !important;
   text-align: center;
 }
