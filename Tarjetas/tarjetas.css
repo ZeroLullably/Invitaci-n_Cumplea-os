@@ -197,11 +197,10 @@
 
 
 /* =====================================================
-   PRUEBA348
-   PANEL DE ADMINISTRACIÓN
+   PRUEBA DE CONSULTA INDIVIDUAL
+   ADMINISTRADOR
    ===================================================== */
 
-/* Posición vertical independiente del contenido */
 #admin-workspace .assignment-preview-card {
   padding-top: 150px !important;
 }
@@ -255,4 +254,19 @@
   #admin-workspace .assignment-preview-card {
     padding-top: 150px !important;
   }
+}
+
+
+/* =====================================================
+   AJUSTES EXCLUSIVOS DEL ADMINISTRADOR
+   ===================================================== */
+
+#admin-workspace .assignment-preview-card .card-note {
+  bottom: 120px;
+}
+
+#admin-workspace .assignment-preview-card .card-seal {
+  width: 108px;
+  height: 108px;
+  bottom: 82px;
 }
