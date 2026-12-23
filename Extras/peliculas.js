@@ -215,8 +215,15 @@
     if (!name) return setStatus("Selecciona tu nombre de la lista.", true);
     if (!movies.length) return setStatus("Agrega al menos una película antes de guardar.", true);
     if (movies.length > remaining) return setStatus("Solo puedes registrar dos películas en total.", true);
-    if (movies.some(movie => !movie.url)) return setStatus("Pega el enlace de cada película.", true);
-    if (movies.some(movie => !/^https:\/\/(www\.)?(netflix\.com|disneyplus\.com)(\/|$)/i.test(movie.url))) return setStatus("Coloca un enlace válido de Netflix o Disney+.", true);
+    if (movies.some(movie => {
+      try {
+        const parsed = new URL(movie.url);
+        const host = parsed.hostname.toLowerCase().replace(/^www\\./, "");
+        return parsed.protocol !== "https:" ||
+          !(host === "netflix.com" || host.endsWith(".netflix.com") ||
+            host === "disneyplus.com" || host.endsWith(".disneyplus.com"));
+      } catch (_) { return true; }
+    })) return setStatus("Coloca un enlace válido de una película de Netflix o Disney+.", true);
 
     const button = $("movie-submit");
     button.disabled = true;
