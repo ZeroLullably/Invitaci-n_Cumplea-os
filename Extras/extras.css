@@ -24,3 +24,21 @@
 .movie-row{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(260px,1.2fr);gap:10px;width:100%}
 .movie-row .movie-name,.movie-row .movie-title{box-sizing:border-box;width:100%;min-width:0;flex:initial}
 @media(max-width:700px){.movie-row{grid-template-columns:1fr}}
+
+/* Extras comparte el panel blanco translúcido y la separación de la portada. */
+.extras-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 30px 22px 48px;
+}
+@media (max-width:650px) {
+  .extras-page { padding: 24px 12px 36px; }
+}
+
+.extras-page {
+  background: rgba(255,253,245,.48);
+  border-radius: 16px;
+  padding: 30px 22px 48px;
+}

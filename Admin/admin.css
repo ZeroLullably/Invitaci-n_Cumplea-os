@@ -86,3 +86,19 @@
 .admin-settings{margin:18px 0;padding:16px;border:1px solid #ddc78d;border-radius:14px;background:#fffdf6}
 .admin-settings h3{font-size:21px;text-align:left;margin:0 0 8px}
 .admin-settings input{max-width:220px}
+
+/* Fondo botánico exclusivo del panel privado. */
+.admin-page {
+  background-color: #385b43 !important;
+  background-image:
+    linear-gradient(rgba(29,57,39,.10),rgba(29,57,39,.10)),
+    url("../assets/images/fondo-panel-privado.webp") !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+.admin-page-main {
+  position: relative;
+  z-index: 1;
+}

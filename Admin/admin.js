@@ -27,7 +27,7 @@ function unlockAccess(){
   }else if(code===TEMP_PREVIEW_CODE){
     sessionStorage.setItem('karenTemporaryAssignmentPreview','1');
     $('admin-pin').value='';
-    window.location.href='../';
+    window.location.href='../Ingredientes/index.html?v=20261223-2';
   }else{
     $('admin-error').textContent='El código no coincide. Inténtalo de nuevo.';
   }
