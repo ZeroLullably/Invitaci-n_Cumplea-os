@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="extras.css">
 </head>
 <body>
-<nav><a href="../#inicio">Inicio</a><a href="../#detalles">Detalles</a><a href="../#confirmar">Asistencia</a><a href="./">Extras</a><a href="../#ingrediente">Ingredientes</a></nav>
+<nav><a href="../#inicio">Inicio</a><a href="../#detalles">Detalles</a><a href="../#confirmar">Asistencia</a><a href="./">Extras</a><a href="../Ingredientes/">Ingredientes</a></nav>
 <main class="section extras-page">
   <div class="divider">✧</div>
   <h1>Extras</h1>
@@ -68,3 +68,74 @@
 <script defer src="peliculas.js"></script>
 <script defer src="musica.js"></script>
 </body>
+</html> html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extras · Invitación</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="extras.css">
+</head>
+<body>
+<nav><a href="../#inicio">Inicio</a><a href="../#detalles">Detalles</a><a href="../#confirmar">Asistencia</a><a href="./">Extras</a><a href="../Ingredientes/">Ingredientes</a></nav>
+<main class="section extras-page">
+  <div class="divider">✧</div>
+  <h1>Extras</h1>
+  <p class="extras-intro">¡Ayúdanos a elegir las películas y canciones para compartir durante la fiesta!</p>
+  <section class="extras-subsection" aria-labelledby="extras-movies-title">
+    <h2 id="extras-movies-title">Películas</h2>
+    <p>Comparte el enlace de una película de Netflix o Disney+.</p>
+    <div class="movie-card">
+      <label for="movie-guest">Selecciona tu nombre</label>
+      <select id="movie-guest"><option value="">Cargando nombres de invitados…</option></select>
+      <div id="movie-rows" class="movie-rows">
+        <div class="movie-row">
+          <input class="movie-name" type="text" maxlength="160" placeholder="Nombre de la película" aria-label="Nombre de la película">
+          <input class="movie-title" type="url" maxlength="500" placeholder="Pega el enlace de Netflix o Disney+" aria-label="Enlace de Netflix o Disney+">
+        </div>
+      </div>
+      <div class="movie-actions">
+        <button id="movie-add" type="button">+ Agregar película</button>
+        <button id="movie-submit" type="button">Guardar mis sugerencias</button>
+        <button id="movie-list-toggle" type="button" aria-expanded="false" aria-controls="movie-list-panel">Ver películas sugeridas</button>
+      </div>
+      <div id="movie-list-panel" class="movie-list-panel" hidden>
+        <h3>Películas que ya sugirieron</h3>
+        <p class="movie-list-note">Consulta la lista antes de agregar una película para evitar repetir títulos.</p>
+        <div id="movie-list-content" class="movie-list-content" aria-live="polite">Cargando lista…</div>
+      </div>
+      <div id="movie-status" role="status" class="movie-status">Escribe el nombre de la película y pega su enlace de Netflix o Disney+.</div>
+    </div>
+  </section>
+  <div class="divider">✧</div>
+  <section class="extras-subsection" id="musica" aria-labelledby="extras-music-title">
+    <h2 id="extras-music-title">Música</h2>
+    <p>Comparte canciones para armar la playlist de la fiesta. Pega el enlace de una canción individual de Spotify.</p>
+    <div class="movie-card music-card">
+      <label for="music-guest">Selecciona tu nombre</label>
+      <select id="music-guest"><option value="">Cargando nombres de invitados…</option></select>
+      <label for="music-link">Enlace de Spotify</label>
+      <input id="music-link" type="url" maxlength="500" placeholder="https://open.spotify.com/track/…" autocomplete="url">
+      <div class="movie-actions">
+        <button id="music-submit" type="button" disabled>Agregar canción a la playlist</button>
+        <button id="music-list-toggle" type="button" aria-expanded="false" aria-controls="music-list-panel">Ver canciones sugeridas</button>
+      </div>
+      <div id="music-list-panel" class="movie-list-panel" hidden>
+        <h3>Canciones que ya sugirieron</h3>
+        <p class="movie-list-note">Consulta la lista antes de agregar una canción para evitar repetirla.</p>
+        <div id="music-list-content" class="movie-list-content" aria-live="polite">Cargando canciones…</div>
+      </div>
+      <div id="music-status" class="movie-status" role="status">
+        <span id="music-status-message">Cada persona puede sugerir hasta tres canciones.</span>
+        <span class="music-link-note">Cof cof: si el enlace contiene <code>/intl-es/</code>, elimina esa parte manualmente antes de pegarlo, porque a veces Spotify no detecta la canción. Cof cof.</span>
+      </div>
+    </div>
+  </section>
+  <p class="extras-back"><a href="../">Volver a la invitación</a></p>
+</main>
+<script src="../config.js"></script>
+<script defer src="peliculas.js"></script>
+<script defer src="musica.js"></script>
+</body>
+</html>
