@@ -1,6 +1,6 @@
 /* Consulta pública de asignaciones. La fecha se valida en Apps Script, no solo aquí. */
 const PUBLIC_ENDPOINT = window.KAREN_CONFIG.SCRIPT_URL;
-const confirmationDeadline=new Date('2027-01-04T00:00:00-06:00').getTime();
+const confirmationDeadline = new Date('2027-01-04T10:00:00-06:00').getTime();
 const partyStart=new Date('2027-01-10T14:00:00-06:00').getTime();
 function tick(){
  const now=Date.now(),isPartyPhase=now>=confirmationDeadline;
