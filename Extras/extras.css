@@ -12,3 +12,15 @@
 .music-card .movie-actions{margin-top:16px}
 .music-card .movie-status{margin-top:14px}
 @media(max-width:650px){.extras-page{padding-left:14px;padding-right:14px}.extras-subsection{margin:22px auto 30px}}
+
+/* Los enlaces de películas ocupan todo el ancho disponible. */
+.movie-rows{width:100%;display:grid;gap:10px}
+.movie-row{width:100%;display:flex;min-width:0}
+.movie-row .movie-title{display:block;box-sizing:border-box;width:100%;min-width:0;flex:1}
+.music-link-note{display:block;margin:8px 0 0!important;text-align:center;font-size:.94em;opacity:.82}
+.music-link-note code{font-size:.9em}
+
+/* Cada sugerencia de película solicita título y enlace. */
+.movie-row{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(260px,1.2fr);gap:10px;width:100%}
+.movie-row .movie-name,.movie-row .movie-title{box-sizing:border-box;width:100%;min-width:0;flex:initial}
+@media(max-width:700px){.movie-row{grid-template-columns:1fr}}

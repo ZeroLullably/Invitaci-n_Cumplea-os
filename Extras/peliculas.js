@@ -14,8 +14,9 @@
   }
 
   let remaining = 2;
+  let currentLimit = 2;
   let requestId = 0;
-  const limitMessage = "Upsy! Solo dos películas máximo por persona. Si quieres hacer una modificación o aclaración, contacta a la cumpleañera.";
+  const limitMessage = () => `Upsy! Solo ${currentLimit} películas máximo por persona. Si quieres hacer una modificación o aclaración, contacta a la cumpleañera.`;
 
   function setStatus(message, error = false) {
     status.textContent = message;
@@ -87,7 +88,7 @@
       if (movie.url) {
         const a = document.createElement("a");
         a.href = movie.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.textContent = movie.platform || "Abrir película";
+        a.textContent = movie.title || "Abrir película";
         title.appendChild(a);
       } else title.textContent = movie.title || "";
       platform.textContent = movie.platform || "";
@@ -141,11 +142,17 @@
     row.className = "movie-row";
     const title = document.createElement("input");
     title.className = "movie-title";
+    const name = document.createElement("input");
+    name.className = "movie-name";
+    name.type = "text";
+    name.maxLength = 160;
+    name.placeholder = "Nombre de la película";
+    name.setAttribute("aria-label", "Nombre de la película");
     title.type = "url";
     title.maxLength = 500;
     title.placeholder = "Pega el enlace de Netflix o Disney+";
     title.setAttribute("aria-label", "Enlace de Netflix o Disney+");
-    row.append(title);
+    row.append(name, title);
     rows.appendChild(row);
     updateButtons();
   }
@@ -157,12 +164,13 @@
     try {
       const data = await request({ action: "movieQuota", name });
       if (!data || !data.ok) throw new Error(data && data.error || "No se pudo consultar tu límite.");
-      remaining = Math.max(0, 2 - Number(data.savedCount || 0));
+      currentLimit = Number(data.limit || currentLimit);
+      remaining = Math.max(0, currentLimit - Number(data.savedCount || 0));
       if (listPanel && !listPanel.hidden) await loadMovieList();
       rows.innerHTML = "";
       if (remaining === 0) {
         updateButtons();
-        setStatus(limitMessage);
+        setStatus(limitMessage());
       } else {
         addRow();
         setStatus(`Te ${remaining === 1 ? "queda" : "quedan"} ${remaining} ${remaining === 1 ? "película" : "películas"} por sugerir. Puedes guardar ahora o regresar después para completar tu límite.`);
@@ -196,7 +204,7 @@
 
   guest.addEventListener("change", () => {
     if (!guest.value) {
-      remaining = 2;
+      remaining = currentLimit;
       rows.innerHTML = "";
       addRow();
       setStatus("Selecciona tu nombre para consultar cuántas sugerencias te quedan.");
@@ -210,13 +218,23 @@
   $("movie-submit").addEventListener("click", async () => {
     const name = guest.value;
     const movies = [...rows.querySelectorAll(".movie-row")].map(row => ({
+      title: row.querySelector(".movie-name").value.trim(),
       url: row.querySelector(".movie-title").value.trim()
-    })).filter(movie => movie.url);
+    })).filter(movie => movie.title || movie.url);
     if (!name) return setStatus("Selecciona tu nombre de la lista.", true);
     if (!movies.length) return setStatus("Agrega al menos una película antes de guardar.", true);
-    if (movies.length > remaining) return setStatus("Solo puedes registrar dos películas en total.", true);
+    if (movies.some(movie => !movie.title)) return setStatus("Escribe el nombre de cada película.", true);
     if (movies.some(movie => !movie.url)) return setStatus("Pega el enlace de cada película.", true);
-    if (movies.some(movie => !/^https:\/\/(www\.)?(netflix\.com|disneyplus\.com)(\/|$)/i.test(movie.url))) return setStatus("Coloca un enlace válido de Netflix o Disney+.", true);
+    if (movies.length > remaining) return setStatus(`Solo puedes registrar ${currentLimit} películas en total.`, true);
+    if (movies.some(movie => {
+      try {
+        const parsed = new URL(movie.url);
+        const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+        return parsed.protocol !== "https:" ||
+          !(host === "netflix.com" || host.endsWith(".netflix.com") ||
+            host === "disneyplus.com" || host.endsWith(".disneyplus.com"));
+      } catch (_) { return true; }
+    })) return setStatus("Coloca un enlace válido de una película de Netflix o Disney+.", true);
 
     const button = $("movie-submit");
     button.disabled = true;
@@ -229,14 +247,15 @@
         movies: encodeURIComponent(JSON.stringify(movies))
       });
       if (!data || !data.ok) throw new Error(data && data.error || "No se pudieron guardar las sugerencias.");
-      remaining = Math.max(0, 2 - Number(data.savedCount || 0));
+      currentLimit = Number(data.limit || currentLimit);
+      remaining = Math.max(0, currentLimit - Number(data.savedCount || 0));
       rows.innerHTML = "";
       if (remaining === 0) {
         updateButtons();
-        setStatus(limitMessage);
+        setStatus(limitMessage());
       } else {
         addRow();
-        setStatus(`¡Guardado! Ya registraste ${data.savedCount} de 2 películas. Puedes volver después para agregar la última.`);
+        setStatus(`¡Guardado! Ya registraste ${data.savedCount} de ${currentLimit} películas. Puedes volver después para agregar más.`);
       }
     } catch (e) {
       button.disabled = false;

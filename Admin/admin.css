@@ -82,3 +82,7 @@
 .admin-music-settings{margin:22px 0;padding:16px;border:1px solid #ddc78d;border-radius:14px;background:#fffdf6}
 .admin-music-settings h3{font-size:21px;text-align:left}
 .admin-music-settings input{max-width:180px}
+
+.admin-settings{margin:18px 0;padding:16px;border:1px solid #ddc78d;border-radius:14px;background:#fffdf6}
+.admin-settings h3{font-size:21px;text-align:left;margin:0 0 8px}
+.admin-settings input{max-width:220px}

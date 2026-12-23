@@ -15,29 +15,44 @@
 <button class="admin-open" id="admin-open" type="button">Panel privado de Karen</button>
 <div class="admin-panel" hidden="" id="admin-login">
 <h3>Acceso de organización</h3>
-<p>Introduce tu código para abrir la tabla de invitados, recetas y asignaciones.</p>
+<p>Usa tu clave de administración para abrir el panel completo o el código de prueba para consultar las tarjetas antes de tiempo.</p>
 <label for="admin-pin">Código de acceso</label>
 <input autocomplete="current-password" id="admin-pin" placeholder="Tu código" type="password"/>
 <button id="admin-unlock" type="button">Entrar</button>
 <p class="admin-error" id="admin-error" role="alert"></p>
 </div>
 <div class="admin-panel" hidden="" id="admin-workspace">
-<h3>Organización de ingredientes</h3>
-<div class="admin-music-settings">
-<h3>Configuración de música</h3>
-<p class="admin-note">Define cuántas canciones puede agregar cada persona. El cambio se aplica inmediatamente a las nuevas sugerencias.</p>
-<label for="admin-music-limit">Máximo de canciones por persona (1–20)</label>
-<input id="admin-music-limit" type="number" min="1" max="20" step="1" value="3">
-<button class="secondary" id="admin-music-limit-save" type="button">Guardar límite de canciones</button>
-<p class="admin-note" id="admin-music-limit-status" role="status"></p>
-</div>
-
-<p class="admin-note">La lista se obtiene directamente de Google Sheets. Se importan únicamente las personas que respondieron «Sí, asistiré».</p>
+<h3>Panel de organización</h3>
+<section class="admin-settings" aria-labelledby="admin-connection-title">
+<h3 id="admin-connection-title">Conexión con Google Sheets</h3>
+<p class="admin-note">Introduce primero tu clave privada para sincronizar invitados y guardar los ajustes.</p>
 <label for="sheets-key">Clave privada de conexión</label>
 <input autocomplete="off" id="sheets-key" placeholder="Introduce tu clave privada" type="password"/>
 <button class="secondary" id="admin-sync" type="button">Sincronizar Google Sheets</button>
 <p class="admin-note" id="sync-status" role="status"></p>
 <p class="admin-note" id="guest-count">Aún no se han importado invitados.</p>
+</section>
+
+<section class="admin-settings" aria-labelledby="admin-music-title">
+<h3 id="admin-music-title">Configuración de música</h3>
+<p class="admin-note">Define cuántas canciones puede agregar cada persona. El cambio se aplica inmediatamente a las nuevas sugerencias.</p>
+<label for="admin-music-limit">Máximo de canciones por persona (1–20)</label>
+<input id="admin-music-limit" type="number" min="1" max="20" step="1" value="3">
+<button class="secondary" id="admin-music-limit-save" type="button">Guardar límite de canciones</button>
+<p class="admin-note" id="admin-music-limit-status" role="status"></p>
+</section>
+
+<section class="admin-settings" aria-labelledby="admin-movie-title">
+<h3 id="admin-movie-title">Configuración de películas</h3>
+<p class="admin-note">Define cuántas películas puede sugerir cada persona. El cambio se aplica a las nuevas sugerencias.</p>
+<label for="admin-movie-limit">Máximo de películas por persona (1–20)</label>
+<input id="admin-movie-limit" type="number" min="1" max="20" step="1" value="2">
+<button class="secondary" id="admin-movie-limit-save" type="button">Guardar límite de películas</button>
+<p class="admin-note" id="admin-movie-limit-status" role="status"></p>
+</section>
+
+<h3>Organización de ingredientes</h3>
+<p class="admin-note">La lista se obtiene directamente de Google Sheets. Se importan únicamente las personas que respondieron «Sí, asistiré».</p>
 <textarea aria-hidden="true" hidden="" id="admin-guests"></textarea>
 <textarea aria-hidden="true" hidden="" id="admin-allergies"></textarea>
 <section aria-live="polite" class="allergy-reference">
@@ -60,12 +75,6 @@ Flores de azúcar" rows="5"></textarea>
 <button id="admin-draw" type="button">Sortear 2 por persona</button>
 <button class="secondary" id="admin-save" type="button">Guardar cambios</button>
 <button aria-expanded="false" class="secondary" id="admin-preview-toggle" type="button">Probar consulta individual de tarjetas</button>
-<div class="admin-temporary-access">
-<label for="admin-temporary-code">Código temporal para probar «¿Qué vas a traer?»</label>
-<input autocomplete="off" id="admin-temporary-code" placeholder="Introduce el código temporal" type="password"/>
-<button class="secondary" id="admin-public-preview" type="button">Desbloquear vista previa temporal</button>
-<p class="admin-note" id="admin-temporary-status" role="status">Este acceso solo funcionará en la pestaña que se abra y se pedirá nuevamente la próxima vez.</p>
-</div>
 </div>
 <p class="admin-note" id="admin-status" role="status"></p>
 <section aria-live="polite" class="assignment-preview" hidden="" id="admin-preview">

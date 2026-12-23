@@ -3,7 +3,7 @@
   const endpoint = window.KAREN_CONFIG && window.KAREN_CONFIG.SCRIPT_URL;
   const $ = id => document.getElementById(id);
   const guest = $("music-guest"), link = $("music-link"), submit = $("music-submit");
-  const status = $("music-status"), toggle = $("music-list-toggle");
+  const status = $("music-status-message"), toggle = $("music-list-toggle");
   const panel = $("music-list-panel"), content = $("music-list-content");
   if (!guest || !submit) return;
   let limit = 3, saved = 0, requestNo = 0;
