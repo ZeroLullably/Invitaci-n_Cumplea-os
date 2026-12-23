@@ -1,5 +1,81 @@
-/* Consulta pública de asignaciones. La fecha se valida en Apps Script, no solo aquí. */
-const PUBLIC_ENDPOINT='https://script.google.com/macros/s/AKfycbxF4f3bCVHjV61HauQaR_6-D4ZPjWyqRfJGQq_gy4_MjjVfktFy4AKmUuZhFhJv18k/exec';
-const target=new Date('2027-01-03T00:00:00-06:00').getTime();
-function tick(){const d=Math.max(0,target-Date.now()),v=[Math.floor(d/86400000),Math.floor(d/3600000)%24,Math.floor(d/60000)%60,Math.floor(d/1000)%60];['days','hours','minutes','seconds'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=String(v[i]).padStart(2,'0')})}tick();setInterval(tick,1000);
-(function(){const selector=document.getElementById('guest-name'),result=document.getElementById('ingredient-result'),host=document.getElementById('public-assignment-card');if(!selector||!result||!host)return;function message(html){result.hidden=false;result.innerHTML=html;host.hidden=true;host.innerHTML=''}function jsonp(){return new Promise((resolve,reject)=>{const s=document.createElement('script');const cb='karenPublicAssignmentsCallback';const timer=setTimeout(()=>{cleanup();reject(new Error('La consulta tardó demasiado.'))},20000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{cleanup();resolve(d)};s.onerror=()=>{cleanup();reject(new Error('No se pudo conectar con el servidor de asignaciones.'))};s.src=PUBLIC_ENDPOINT+'?action=publicAssignments&callback='+cb+'&_='+Date.now();document.body.appendChild(s)})}let rows=[];async function init(){selector.disabled=true;selector.innerHTML='<option value="">Consultando disponibilidad…</option>';try{const data=await jsonp();if(!data.ok)throw new Error(data.error||'No se pudo consultar');if(!data.unlocked){selector.innerHTML='<option value="">Consulta disponible a partir del 3 de enero de 2027</option>';message('<strong>Las asignaciones todavía no están disponibles.</strong><br>Vuelve a partir del 3 de enero de 2027 para consultar tu tarjeta.');return}rows=data.assignments||[];selector.innerHTML='<option value="">Selecciona tu nombre</option>';rows.forEach((a,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=a.name;selector.appendChild(o)});selector.disabled=!rows.length;message(rows.length?'Selecciona tu nombre para consultar tu tarjeta.':'Todavía no hay asignaciones publicadas.');}catch(e){selector.innerHTML='<option value="">Consulta temporalmente no disponible</option>';message('No pudimos cargar las asignaciones. Inténtalo más tarde.');console.error(e)}}selector.addEventListener('change',async()=>{const i=selector.value;if(i===''){message('Selecciona tu nombre para consultar tu tarjeta.');return}const a=rows[Number(i)];if(!a)return;result.hidden=true;host.hidden=false;host.textContent='Preparando tu tarjeta…';try{await window.KarenTarjetas.ensureInvitationFonts();host.innerHTML='';host.appendChild(window.KarenTarjetas.createAssignmentPreviewCard(a))}catch(e){host.textContent='No se pudo generar la tarjeta. Inténtalo de nuevo.';console.error(e)}});init()})();
+const target=new Date('2027-01-10T14:00:00-06:00').getTime();
+function tick(){
+ const d=Math.max(0,target-Date.now());
+ const vals=[Math.floor(d/86400000),Math.floor(d/3600000)%24,Math.floor(d/60000)%60,Math.floor(d/1000)%60];
+ ['days','hours','minutes','seconds'].forEach((id,i)=>{
+  const el=document.getElementById(id);
+  if(el)el.textContent=String(vals[i]).padStart(2,'0');
+ });
+}
+tick();
+setInterval(tick,1000);
+
+/*
+ * MODO DE PRUEBA TEMPORAL:
+ * permite consultar asignaciones antes del 3 de enero de 2027.
+ * Lee la misma clave localStorage que guarda Admin/admin.js.
+ * Solo funciona en el mismo navegador y dominio donde Karen guardó el sorteo.
+ */
+(function(){
+ const selector=document.getElementById('guest-name');
+ const result=document.getElementById('ingredient-result');
+ const cardHost=document.getElementById('public-assignment-card');
+ if(!selector||!result||!cardHost)return;
+
+ const STORAGE_KEY='karenPartyIngredients2027';
+ let assignments=[];
+
+ function showMessage(html){
+  result.hidden=false;
+  result.innerHTML=html;
+  cardHost.hidden=true;
+  cardHost.innerHTML='';
+ }
+ function loadAssignments(){
+  try{
+   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+   assignments=saved&&Array.isArray(saved.assignments)?saved.assignments:[];
+  }catch(error){
+   assignments=[];
+  }
+  selector.innerHTML='';
+  const placeholder=document.createElement('option');
+  placeholder.value='';
+  placeholder.textContent=assignments.length?'Selecciona tu nombre':'Todavía no hay asignaciones guardadas';
+  selector.appendChild(placeholder);
+  assignments.forEach((assignment,index)=>{
+   const option=document.createElement('option');
+   option.value=String(index);
+   option.textContent=assignment.name||('Invitado '+(index+1));
+   selector.appendChild(option);
+  });
+  selector.disabled=assignments.length===0;
+  if(assignments.length){
+   showMessage('<strong>Vista previa activada.</strong><br>Selecciona tu nombre para ver tu tarjeta individual.');
+  }else{
+   showMessage('<strong>¡Todavía no hay asignaciones guardadas!</strong><br>Entra al panel privado, sincroniza a los invitados, genera el sorteo y guarda los cambios. Después vuelve a esta página en el mismo navegador.');
+  }
+ }
+ selector.addEventListener('change',async()=>{
+  cardHost.innerHTML='';
+  const index=selector.value;
+  if(index===''){
+   showMessage('Selecciona tu nombre para consultar tu tarjeta.');
+   return;
+  }
+  const assignment=assignments[Number(index)];
+  if(!assignment)return;
+  result.hidden=true;
+  cardHost.hidden=false;
+  cardHost.textContent='Preparando tu tarjeta…';
+  try{
+   await window.KarenTarjetas.ensureInvitationFonts();
+   cardHost.innerHTML='';
+   cardHost.appendChild(window.KarenTarjetas.createAssignmentPreviewCard(assignment));
+  }catch(error){
+   cardHost.textContent='No se pudo generar la tarjeta. Comprueba que Tarjetas/tarjetas.js y Tarjetas/tarjetas.css estén cargados.';
+   console.error(error);
+  }
+ });
+ loadAssignments();
+})();
