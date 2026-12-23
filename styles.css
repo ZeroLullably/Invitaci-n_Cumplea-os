@@ -608,3 +608,45 @@ html body .title-frame h1 {
 
 
 
+
+
+/* Sección de sugerencias de películas */
+.movie-card{max-width:680px;margin:22px auto 0;padding:22px;background:#fffaf0e8;border:1px solid #d8c58e;border-radius:22px;box-shadow:0 8px 20px #5b51301c;text-align:left}
+.movie-card>label{display:block;margin-bottom:8px;text-align:center;font-size:18px}
+.movie-card input,.movie-card select{box-sizing:border-box;min-width:0;width:100%;padding:12px;border:1px solid #cfc69b;border-radius:12px;background:#fffdf6;color:#34472b;font-size:16px}
+.movie-card>input{margin-bottom:14px}
+.movie-row{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:10px 0}
+.movie-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.movie-actions button{border:1px solid #9fb45a;border-radius:999px;background:#dce8a6;color:#293b22;padding:11px 18px;cursor:pointer;font-size:16px}
+.movie-actions button:disabled{opacity:.55;cursor:wait}
+.movie-status{margin-top:16px;padding:13px;border-radius:14px;background:#eaf0d5;color:#34472b;text-align:center;line-height:1.45}
+@media(max-width:650px){.movie-card{padding:17px 13px}.movie-row{grid-template-columns:1fr}.movie-actions button{width:100%}}
+
+
+/* Navegación centrada con márgenes laterales y contenido unificado */
+nav {
+  box-sizing: border-box;
+  width: min(960px, calc(100% - 72px));
+  max-width: 960px;
+  margin: 0 auto 16px;
+  justify-content: space-around;
+  gap: clamp(12px, 3vw, 38px);
+}
+nav a { flex: 0 1 auto; white-space: nowrap; }
+.details-section .details-activity {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(180px, .75fr);
+  align-items: center;
+  gap: 28px;
+  max-width: 850px;
+  margin: 10px auto 22px;
+  padding: 8px 12px 22px;
+}
+.details-section .details-activity .activity-heading { justify-content: center; }
+.details-section .details-activity p { margin: 0; }
+.details-section .details-activity .photo-card { margin: 0 auto; }
+@media (max-width:650px) {
+  nav { width: calc(100% - 28px); max-width: none; justify-content: flex-start; }
+  .details-section .details-activity { grid-template-columns: 1fr; gap: 16px; padding: 8px 8px 18px; }
+  .details-section .details-activity .photo-card { max-width: 218px; }
+}
