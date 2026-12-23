@@ -63,7 +63,9 @@
 }
 
 
-/* Proporción y posición general */
+/* =====================================================
+   PROPORCIÓN Y POSICIÓN GENERAL
+   ===================================================== */
 
 .ingredients-page .public-assignment-card .assignment-preview-card {
   box-sizing: border-box;
@@ -74,15 +76,17 @@
 
   aspect-ratio: 360 / 598;
 
-  /* Posición del contenido */
-  padding: 19% 13% 19%;
+  /* Baja considerablemente toda la información */
+  padding: 33% 13% 19%;
 
   text-align: center;
   align-items: center;
 }
 
 
-/* Nombre */
+/* =====================================================
+   NOMBRE
+   ===================================================== */
 
 .ingredients-page .public-assignment-card .assignment-preview-card h5 {
   width: 100%;
@@ -97,7 +101,9 @@
 }
 
 
-/* Mensaje */
+/* =====================================================
+   MENSAJE
+   ===================================================== */
 
 .ingredients-page .public-assignment-card .assignment-preview-card .card-intro {
   width: 82%;
@@ -112,7 +118,9 @@
 }
 
 
-/* Ingredientes */
+/* =====================================================
+   INGREDIENTES
+   ===================================================== */
 
 .ingredients-page .public-assignment-card .assignment-preview-card .card-item {
   width: 80%;
@@ -133,20 +141,24 @@
 }
 
 
-/* Gracias */
+/* =====================================================
+   GRACIAS
+   ===================================================== */
 
 .ingredients-page .public-assignment-card .assignment-preview-card .card-note {
   left: 0;
   right: 0;
 
-  bottom: 28%;
+  bottom: 25%;
 
   font-size: clamp(3rem, 7vw, 3.8rem);
   text-align: center;
 }
 
 
-/* Sello */
+/* =====================================================
+   SELLO
+   ===================================================== */
 
 .ingredients-page .public-assignment-card .assignment-preview-card .card-seal {
   width: 30%;
@@ -154,7 +166,7 @@
 
   aspect-ratio: 1;
 
-  bottom: 21%;
+  bottom: 19%;
 }
 
 
