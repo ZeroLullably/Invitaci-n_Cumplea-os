@@ -47,6 +47,7 @@ h1{display:block;width:100%;text-align:center;font-size:clamp(46px,8vw,83px);lin
 .ribbon:before,.ribbon:after{content:"♥";color:#a6b94c;font-size:14px;margin:0 12px}
 .count-wrap{max-width:680px;margin:38px auto 0;padding:22px 18px 24px;background:#fffaf0;border:3px double var(--line);border-radius:28px;box-shadow:0 8px 0 #eadfbf}
 .count-title{font-size:31px;font-style:italic;margin:0 0 14px}
+.count-message{margin:13px 0 0;font-size:16px;line-height:1.4;color:var(--muted)}
 .countdown{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .time{width:116px;padding:13px 8px;background:linear-gradient(145deg,#f3f5dc,#fffdf5);border:1px solid #e4d8b9;border-radius:20px;box-shadow:0 4px 9px #6d60351c}
 .time strong{display:block;font-size:39px;font-weight:normal;color:#49622c}
@@ -703,3 +704,13 @@ nav a { flex: 0 1 auto; white-space: nowrap; }
   .movie-list-table th,
   .movie-list-table td { padding: 9px 7px; }
 }
+
+
+/* Reglas de convivencia */
+.rules-section { padding-bottom: 8px; }
+.rules-card { max-width: 760px; margin: 18px auto 0; padding: 24px 28px; border: 1px solid #d8c58e; border-radius: 22px; background: #fffaf0e8; box-shadow: 0 8px 20px #5b51301c; color: #34472b; text-align: left; }
+.rules-list { margin: 0; padding-left: 22px; line-height: 1.55; }
+.rules-list li { padding-left: 5px; margin: 0 0 13px; }
+.rules-list li:last-child { margin-bottom: 0; }
+.rules-closing { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #e4dcc0; text-align: center; font-size: 19px; font-style: italic; }
+@media (max-width: 650px) { .rules-card { padding: 19px 17px; } .rules-list { padding-left: 19px; } .rules-closing { font-size: 17px; } }
