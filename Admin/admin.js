@@ -1,6 +1,6 @@
 /* Panel privado Karen: sincroniza Forms, sortea y publica asignaciones en Sheets. */
 const ADMIN_CODE='Eli0102';
-const SHEETS_ENDPOINT='https://script.google.com/macros/s/AKfycbyii3wJYepzJ8SpqWZrB1_7krdWJrJi4T8ym_FYloZ_65mx5hgrwYOtATLCqA3n-U26/exec';
+const SHEETS_ENDPOINT='https://script.google.com/macros/s/AKfycbxF4f3bCVHjV61HauQaR_6-D4ZPjWyqRfJGQq_gy4_MjjVfktFy4AKmUuZhFhJv18k/exec';
 const $=id=>document.getElementById(id);
 let assignments=[];
 function getLines(id){return $(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);}
