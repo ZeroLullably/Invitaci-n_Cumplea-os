@@ -171,7 +171,7 @@ html body .assignment-preview-card .card-item {
 /* Tarjeta de ingredientes: jerarquía y composición centradas. */
 .assignment-preview-card h5 {
   font-size: 1.78rem;
-  margin-top: 28px;
+  margin-top: 58px;
   margin-bottom: 22px;
   text-align: center;
 }
@@ -181,16 +181,16 @@ html body .assignment-preview-card .card-item {
   text-align: center;
 }
 .assignment-preview-card .card-note {
-  bottom: 145px;
+  bottom: 173px;
   font-size: 3.15rem;
 }
 .assignment-preview-card .card-seal {
   width: 124px;
   height: 124px;
-  bottom: 102px;
+  bottom: 135px;
 }
 @media (max-width:650px) {
   .assignment-preview-card h5 { font-size: 1.68rem; }
-  .assignment-preview-card .card-note { bottom: 132px; font-size: 2.9rem; }
-  .assignment-preview-card .card-seal { width: 112px; height: 112px; bottom: 92px; }
+  .assignment-preview-card .card-note { bottom: 150px; font-size: 2.9rem; }
+  .assignment-preview-card .card-seal { width: 112px; height: 112px; bottom: 118px; }
 }
