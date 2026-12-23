@@ -714,3 +714,114 @@ nav a { flex: 0 1 auto; white-space: nowrap; }
 .rules-list li:last-child { margin-bottom: 0; }
 .rules-closing { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #e4dcc0; text-align: center; font-size: 19px; font-style: italic; }
 @media (max-width: 650px) { .rules-card { padding: 19px 17px; } .rules-list { padding-left: 19px; } .rules-closing { font-size: 17px; } }
+
+/* Botón de asistencia consistente en todas las secciones */
+nav a.nav-assistance {
+  display: inline-block;
+  color: #34472b;
+  background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.28)), var(--green2);
+  border: 1px solid #a6b85d;
+  border-radius: 30px;
+  padding: 8px 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px rgba(80,90,40,.10);
+  text-shadow: 0 1px 0 rgba(255,255,255,.85);
+}
+nav a.nav-assistance:hover { filter: brightness(1.03); }
+@media (max-width:650px) { nav a.nav-assistance { padding: 7px 12px; } }
+
+
+/* Panel de contenido separado de la navegación superior. */
+.page {
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible;
+  padding-top: 0 !important;
+}
+.page-content {
+  position: relative;
+  margin: 18px 0 0;
+  padding: 34px clamp(16px, 3vw, 34px) 42px;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 22px;
+  background: linear-gradient(110deg, rgba(255,253,246,.88), rgba(255,253,246,.78));
+  box-shadow: 0 8px 28px rgba(92,82,53,.10), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+.home-content { margin-top: 18px; }
+.page-content > .section:first-child { padding-top: 22px; }
+nav a.nav-assistance, nav a[href*="Asistencia/index.html"] {
+  background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.28)), #dce8a6 !important;
+  border: 1px solid #a6b85d !important;
+  border-radius: 30px !important;
+  padding: 8px 18px !important;
+  color: #34472b !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 2px 5px rgba(80,90,40,.12);
+  text-shadow: 0 1px 0 rgba(255,255,255,.8);
+}
+@media (max-width:650px) {
+  .page-content { margin-top: 14px; padding: 22px 10px 30px; border-radius: 17px; }
+  nav a.nav-assistance, nav a[href*="Asistencia/index.html"] { padding: 7px 11px !important; }
+}
+
+/* Ajustes visuales de esta revisión: detalles y asistencia conservan el mismo panel
+   translúcido y ancho que el resto de la invitación. */
+html body > main.page.subpage {
+  width: min(1000px, 100%);
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px 38px !important;
+}
+html body > main.page.subpage > nav {
+  width: min(960px, calc(100% - 0px));
+  max-width: 960px;
+  margin: 0 auto 16px;
+}
+html body > main.page.subpage > .page-content {
+  width: 100%;
+  margin: 18px 0 0;
+  padding: 34px clamp(16px, 3vw, 34px) 42px;
+}
+html body > main.page.subpage .section {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+html body > main.page.subpage .details-activity {
+  max-width: 790px;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 26px;
+  padding: 8px 12px 24px;
+}
+html body > main.page.subpage .details-activity .photo-card {
+  width: 100%;
+  max-width: 230px;
+}
+html body > main.page.subpage #confirmar {
+  min-height: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 30px;
+  padding-bottom: 40px;
+}
+html body > main.page.subpage #confirmar .blue-note {
+  width: min(760px, 100%);
+  margin: 0 auto 18px;
+}
+html body > main.page.subpage #confirmar .cta { margin-top: 12px; }
+
+/* Nombre principal ligeramente más grande, sin alterar la composición del marco. */
+html body .title-frame h1 {
+  font-size: clamp(50px, 8.8vw, 94px);
+  line-height: 1;
+}
+@media (max-width: 650px) {
+  html body > main.page.subpage { padding: 0 10px 25px !important; }
+  html body > main.page.subpage > nav { width: 100%; }
+  html body > main.page.subpage > .page-content { margin-top: 14px; padding: 22px 10px 30px; }
+  html body > main.page.subpage .details-activity { grid-template-columns: 1fr; gap: 16px; }
+  html body > main.page.subpage #confirmar { min-height: 330px; }
+  html body .title-frame h1 { font-size: clamp(43px, 12vw, 68px); }
+}

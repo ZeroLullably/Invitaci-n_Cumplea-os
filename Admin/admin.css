@@ -86,3 +86,30 @@
 .admin-settings{margin:18px 0;padding:16px;border:1px solid #ddc78d;border-radius:14px;background:#fffdf6}
 .admin-settings h3{font-size:21px;text-align:left;margin:0 0 8px}
 .admin-settings input{max-width:220px}
+
+
+/* Panel privado: fondo botánico suavizado con filtro beige. */
+.admin-page {
+  position: relative;
+  min-height: 100vh;
+  background-color: #e9e0ce !important;
+  background-image: linear-gradient(rgba(238,229,210,.48), rgba(238,229,210,.48)), url('../assets/images/fondo-panel-privado.webp') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+}
+.admin-page-main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 22px clamp(14px, 3vw, 32px) 42px;
+  border: 1px solid rgba(255,255,255,.76);
+  border-radius: 22px;
+  background: linear-gradient(110deg, rgba(255,253,246,.86), rgba(255,253,246,.78));
+  box-shadow: 0 8px 28px rgba(70,60,40,.14), inset 0 1px 0 rgba(255,255,255,.9);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+.admin-page-header a { color: #34472b; }
+@media (max-width:650px) {
+  .admin-page-main { padding: 18px 12px 30px; border-radius: 16px; }
+}
