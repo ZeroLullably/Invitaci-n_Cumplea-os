@@ -51,6 +51,12 @@ Flores de azúcar" rows="5"></textarea>
 <button id="admin-draw" type="button">Sortear 2 por persona</button>
 <button class="secondary" id="admin-save" type="button">Guardar cambios</button>
 <button aria-expanded="false" class="secondary" id="admin-preview-toggle" type="button">Probar consulta individual de tarjetas</button>
+<div class="admin-temporary-access">
+<label for="admin-temporary-code">Código temporal para probar «¿Qué vas a traer?»</label>
+<input autocomplete="off" id="admin-temporary-code" placeholder="Introduce el código temporal" type="password"/>
+<button class="secondary" id="admin-public-preview" type="button">Desbloquear vista previa temporal</button>
+<p class="admin-note" id="admin-temporary-status" role="status">Este acceso solo funcionará en la pestaña que se abra y se pedirá nuevamente la próxima vez.</p>
+</div>
 </div>
 <p class="admin-note" id="admin-status" role="status"></p>
 <section aria-live="polite" class="assignment-preview" hidden="" id="admin-preview">
