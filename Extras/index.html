@@ -15,16 +15,13 @@
   <p class="extras-intro">¡Ayúdanos a elegir las películas y canciones para compartir durante la fiesta!</p>
   <section class="extras-subsection" aria-labelledby="extras-movies-title">
     <h2 id="extras-movies-title">Películas</h2>
-    <p>Comparte el enlace de una película de Netflix o Disney+. Así podremos detectar títulos repetidos.</p>
+    <p>Comparte el enlace de una película de Netflix o Disney+.</p>
     <div class="movie-card">
       <label for="movie-guest">Selecciona tu nombre</label>
       <select id="movie-guest"><option value="">Cargando nombres de invitados…</option></select>
       <div id="movie-rows" class="movie-rows">
         <div class="movie-row">
           <input class="movie-title" type="url" maxlength="500" placeholder="Pega el enlace de Netflix o Disney+" aria-label="Enlace de Netflix o Disney+">
-          <select class="movie-platform" aria-label="Plataforma">
-            <option value="">Plataforma</option><option value="Disney+">Disney+</option><option value="Netflix">Netflix</option>
-          </select>
         </div>
       </div>
       <div class="movie-actions">
@@ -43,7 +40,7 @@
   <div class="divider">✧</div>
   <section class="extras-subsection" id="musica" aria-labelledby="extras-music-title">
     <h2 id="extras-music-title">Música</h2>
-    <p>Comparte canciones para armar la playlist de la fiesta. Pega el enlace de una canción de Spotify.</p>
+    <p>Comparte canciones para armar la playlist de la fiesta. Pega el enlace de una canción individual de Spotify. Cof cof: si el enlace contiene <code>/intl-es/</code>, elimina esa parte manualmente antes de pegarlo, porque a veces Spotify no detecta la canción. Cof cof.</p>
     <div class="movie-card music-card">
       <label for="music-guest">Selecciona tu nombre</label>
       <select id="music-guest"><option value="">Cargando nombres de invitados…</option></select>

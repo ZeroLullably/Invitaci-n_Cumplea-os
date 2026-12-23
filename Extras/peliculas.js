@@ -145,15 +145,7 @@
     title.maxLength = 500;
     title.placeholder = "Pega el enlace de Netflix o Disney+";
     title.setAttribute("aria-label", "Enlace de Netflix o Disney+");
-    const platform = document.createElement("select");
-    platform.className = "movie-platform";
-    platform.setAttribute("aria-label", "Plataforma");
-    platform.innerHTML = '<option value="">Plataforma</option><option value="Disney+">Disney+</option><option value="Netflix">Netflix</option>';
-    title.addEventListener("input", () => {
-      const host = title.value.trim().toLowerCase();
-      platform.value = host.includes("netflix.com") ? "Netflix" : host.includes("disneyplus.com") ? "Disney+" : "";
-    });
-    row.append(title, platform);
+    row.append(title);
     rows.appendChild(row);
     updateButtons();
   }
@@ -218,14 +210,13 @@
   $("movie-submit").addEventListener("click", async () => {
     const name = guest.value;
     const movies = [...rows.querySelectorAll(".movie-row")].map(row => ({
-      url: row.querySelector(".movie-title").value.trim(),
-      platform: row.querySelector(".movie-platform").value
-    })).filter(movie => movie.title || movie.platform);
+      url: row.querySelector(".movie-title").value.trim()
+    })).filter(movie => movie.url);
     if (!name) return setStatus("Selecciona tu nombre de la lista.", true);
     if (!movies.length) return setStatus("Agrega al menos una película antes de guardar.", true);
     if (movies.length > remaining) return setStatus("Solo puedes registrar dos películas en total.", true);
     if (movies.some(movie => !movie.url)) return setStatus("Pega el enlace de cada película.", true);
-    if (movies.some(movie => !/^https:\/\/(www\.)?(netflix\.com|disneyplus\.com)(\/|$)/i.test(movie.url))) return setStatus("Usa un enlace de Netflix o Disney+.", true);
+    if (movies.some(movie => !/^https:\/\/(www\.)?(netflix\.com|disneyplus\.com)(\/|$)/i.test(movie.url))) return setStatus("Coloca un enlace válido de Netflix o Disney+.", true);
 
     const button = $("movie-submit");
     button.disabled = true;
