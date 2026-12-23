@@ -1,0 +1,14 @@
+/* Estilos propios de la sección Extras; reutiliza la identidad visual de la invitación. */
+.extras-page{max-width:1000px;margin:0 auto;padding-top:36px}
+.extras-page>h1{text-align:center}
+.extras-intro{text-align:center;max-width:760px;margin:0 auto 28px}
+.extras-subsection{margin:30px auto 38px;scroll-margin-top:24px}
+.extras-subsection>h2{text-align:center}
+.extras-subsection>p{text-align:center;max-width:760px;margin:0 auto 18px}
+.extras-back{text-align:center;margin:30px auto}
+.extras-back a{color:#526b42}
+.music-card>label{display:block;margin:12px 0 6px}
+.music-card>input,.music-card>select{display:block;width:100%;padding:12px;border:1px solid #c9bd91;border-radius:12px;background:#fffdf7;color:#293b22;font:16px "Apple Garamond",Georgia,serif}
+.music-card .movie-actions{margin-top:16px}
+.music-card .movie-status{margin-top:14px}
+@media(max-width:650px){.extras-page{padding-left:14px;padding-right:14px}.extras-subsection{margin:22px auto 30px}}

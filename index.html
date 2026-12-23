@@ -8,7 +8,7 @@
 <link href="Tarjetas/tarjetas.css" rel="stylesheet"/>
 </head>
 <body><main class="page">
-<nav><a href="#inicio">Inicio</a><a href="#detalles">Detalles</a><a href="#confirmar">Asistencia</a><a href="#peliculas">Películas</a><a href="#ingrediente">Ingredientes</a></nav>
+<nav><a href="#inicio">Inicio</a><a href="#detalles">Detalles</a><a href="#confirmar">Asistencia</a><a href="Extras/">Extras</a><a href="#ingrediente">Ingredientes</a></nav>
 <section class="hero" id="inicio"><span class="spark s1">✧</span><span class="spark s2">✦</span><span class="spark s3">✧</span><span class="spark s4">✦</span>
 <div class="kicker">Una invitación especial al...</div><div class="title-frame">
 <span aria-hidden="true" class="frame-flower flower-left-top">✿</span>
@@ -22,34 +22,7 @@
 <div class="divider">✧</div><h2>Detalles de la fiesta</h2><div class="details"><div class="detail"><div class="symbol">▦</div><small>Fecha</small><strong>10 de enero de 2027</strong></div><div class="detail"><div class="symbol">◷</div><small>Hora</small><strong>2:00 p. m. – 8:00 p. m.</strong></div><div class="detail"><div class="symbol">⌖</div><small>Lugar</small><strong><a aria-label="Abrir la ubicación de Casa de Karen en Google Maps" class="map-link" href="https://maps.app.goo.gl/NmfNp1Z7kGudiUNo6" rel="noopener noreferrer" target="_blank">Casa de Karen ↗</a></strong></div></div><p style="margin-top:15px;font-size:14px">Confirma tu asistencia antes del 3 de enero.</p></section>
 <section class="section" id="confirmar"><div class="blue-note"><h2>¡Cada quien traerá un ingrediente!</h2><p>Después de confirmar tu asistencia, te asignaré el ingrediente que te tocará llevar.</p></div><a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSc4Fsxh_GmOasFPrh3-jiQPPov7JiKStY3ds4aKeG7vGENiQA/viewform?usp=publish-editor" rel="noopener noreferrer" target="_blank">✓   Confirmar mi asistencia   →</a><p style="font-size:13px;margin-top:15px">Completa el formulario antes del 3 de enero para confirmar tu asistencia.</p></section>
 
-<section class="section" id="peliculas">
-  <div class="divider">✧</div>
-  <h2>Películas</h2>
-  <p style="margin:0 auto 18px">¡Ayúdanos a elegir qué veremos mientras preparamos los cupcakes! Puedes sugerir hasta dos películas en total. Solo se aceptan películas de Disney+ o Netflix.</p>
-  <div class="movie-card">
-    <label for="movie-guest">Selecciona tu nombre</label>
-    <select id="movie-guest"><option value="">Cargando nombres de invitados…</option></select>
-    <div id="movie-rows" class="movie-rows">
-      <div class="movie-row">
-        <input class="movie-title" type="text" maxlength="160" placeholder="Nombre de la película" aria-label="Nombre de la película">
-        <select class="movie-platform" aria-label="Plataforma">
-          <option value="">Plataforma</option><option value="Disney+">Disney+</option><option value="Netflix">Netflix</option>
-        </select>
-      </div>
-    </div>
-    <div class="movie-actions">
-      <button id="movie-add" type="button">+ Agregar película</button>
-      <button id="movie-submit" type="button">Guardar mis sugerencias</button>
-      <button id="movie-list-toggle" type="button" aria-expanded="false" aria-controls="movie-list-panel">Ver películas sugeridas</button>
-    </div>
-    <div id="movie-list-panel" class="movie-list-panel" hidden>
-      <h3>Películas que ya sugirieron</h3>
-      <p class="movie-list-note">Consulta la lista antes de agregar una película para evitar repetir títulos.</p>
-      <div id="movie-list-content" class="movie-list-content" aria-live="polite">Cargando lista…</div>
-    </div>
-    <div id="movie-status" role="status" class="movie-status">Puedes guardar hasta dos películas en total. Cada sugerencia queda registrada y no se puede editar.</div>
-  </div>
-</section>
+
 
 <section class="section" id="ingrediente">
 <div class="divider">✧</div>
@@ -71,6 +44,6 @@ Se desbloqueará después del 3 de enero de 2027. Vuelve ese día para consultar
 <div class="footer">Con cariño, Karen ✧</div></main>
 <script src="Tarjetas/tarjetas.js"></script>
 <script src="config.js"></script>
-<script defer src="peliculas.js"></script>
+
 <script defer="" src="app.js"></script>
 </body></html>

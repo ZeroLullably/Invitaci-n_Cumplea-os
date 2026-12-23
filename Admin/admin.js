@@ -24,9 +24,35 @@ $('admin-public-preview').addEventListener('click',()=>{
   window.location.href='../';
 });
 $('admin-temporary-code').addEventListener('keydown',e=>{if(e.key==='Enter')$('admin-public-preview').click()});
-$('admin-unlock').addEventListener('click',()=>{if($('admin-pin').value===ADMIN_CODE){$('admin-login').hidden=true;$('admin-workspace').hidden=false;$('admin-error').textContent='';loadLocal();renderAllergyReference()}else $('admin-error').textContent='El código no coincide. Inténtalo de nuevo.'});
+$('admin-unlock').addEventListener('click',()=>{if($('admin-pin').value===ADMIN_CODE){$('admin-login').hidden=true;$('admin-workspace').hidden=false;$('admin-error').textContent='';loadLocal();renderAllergyReference();loadMusicLimit()}else $('admin-error').textContent='El código no coincide. Inténtalo de nuevo.'});
 $('admin-pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('admin-unlock').click()});
 $('admin-sync').addEventListener('click',async()=>{const key=$('sheets-key').value.trim();if(!key){$('sync-status').textContent='Introduce tu clave privada de conexión.';return}$('sync-status').textContent='Consultando respuestas de Google Forms…';try{const data=await jsonp({action:'guests',key},'karenGuestsCallback');if(!data||!data.ok)throw new Error(data?.error||'Respuesta no válida');const guests=data.guests||[];$('admin-guests').value=guests.map(g=>g.name).join('\n');$('admin-allergies').value=guests.map(g=>g.allergy||'Sin respuesta').join('\n');const previous=assignments;assignments=guests.map(g=>{const old=previous.find(a=>a.name===g.name);return old?{...old,allergy:g.allergy||'Sin respuesta'}:{name:g.name,allergy:g.allergy||'Sin respuesta',ingredient1:'',ingredient2:''}});renderRows();saveLocal();$('sync-status').textContent=guests.length+' persona(s) confirmada(s) importada(s). El sorteo anterior se conservó para los nombres coincidentes.'}catch(e){$('sync-status').textContent='No se pudo leer la hoja: '+e.message}});
 $('admin-draw').addEventListener('click',()=>{const guests=getLines('admin-guests'),rp=getLines('admin-recipes'),dp=getLines('admin-decor');if(!guests.length){$('admin-status').textContent='Primero sincroniza los invitados.';return}if(!rp.length&&!dp.length){$('admin-status').textContent='Añade ingredientes antes de sortear.';return}const shuffle=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const recipes=shuffle(rp),decor=shuffle(dp);assignments=guests.map((name,i)=>({name,allergy:getLines('admin-allergies')[i]||'Sin dato',ingredient1:recipes[i]||'',ingredient2:decor[i]||''}));renderRows();saveLocal();const partial=assignments.filter(a=>!a.ingredient1||!a.ingredient2).length;$('admin-status').textContent='Sorteo generado. '+(partial?partial+' persona(s) tienen una categoría sin ingrediente.':'Todos recibieron dos ingredientes.')+' Recuerda guardar en Google Sheets.'});
 $('admin-save').addEventListener('click',async()=>{const key=$('sheets-key').value.trim();if(!key){$('admin-status').textContent='Introduce la clave privada antes de guardar en Google Sheets.';return}if(!assignments.length){$('admin-status').textContent='No hay asignaciones que guardar.';return}const publicRows=assignments.map(a=>({name:String(a.name||'').trim(),ingredient1:String(a.ingredient1||''),ingredient2:String(a.ingredient2||'')}));if(publicRows.some(a=>!a.name)){ $('admin-status').textContent='Hay una asignación sin nombre. Corrige la tabla antes de guardar.';return}$('admin-save').disabled=true;$('admin-status').textContent='Guardando asignaciones en Google Sheets…';try{const payload=encodeURIComponent(JSON.stringify(publicRows));const result=await jsonp({action:'saveAssignments',key,payload},'karenSaveCallback');if(!result||!result.ok)throw new Error(result?.error||'No se pudo guardar');saveLocal();$('admin-status').textContent='Guardado correctamente en Google Sheets: '+result.count+' asignaciones. La consulta pública podrá leer esta tabla cuando llegue la fecha de apertura.'}catch(e){$('admin-status').textContent='No se guardó en Google Sheets: '+e.message+' Los cambios siguen guardados localmente.'}finally{$('admin-save').disabled=false}});
 $('admin-recipes').addEventListener('change',saveLocal);$('admin-decor').addEventListener('change',saveLocal);
+
+// Configuración persistente del límite de canciones en Apps Script.
+async function loadMusicLimit(){
+  const status=$('admin-music-limit-status');
+  try{
+    const data=await jsonp({action:'getMusicLimit'},'karenMusicLimitReadCallback');
+    if(!data||!data.ok)throw new Error(data&&data.error||'No se pudo consultar el límite.');
+    $('admin-music-limit').value=data.limit||3;
+    status.textContent='Límite actual: '+data.limit+' canciones por persona.';
+  }catch(e){status.textContent='No se pudo consultar el límite: '+e.message;}
+}
+$('admin-music-limit-save').addEventListener('click',async()=>{
+  const limit=Number($('admin-music-limit').value);
+  const key=$('sheets-key').value.trim();
+  const status=$('admin-music-limit-status');
+  if(!key){status.textContent='Introduce primero tu clave privada de conexión.';return;}
+  if(!Number.isInteger(limit)||limit<1||limit>20){status.textContent='Elige un número entero entre 1 y 20.';return;}
+  $('admin-music-limit-save').disabled=true;status.textContent='Guardando límite…';
+  try{
+    const data=await jsonp({action:'setMusicLimit',key,limit:String(limit)},'karenMusicLimitSaveCallback');
+    if(!data||!data.ok)throw new Error(data&&data.error||'No se pudo guardar.');
+    status.textContent='Guardado: máximo de '+data.limit+' canciones por persona.';
+  }catch(e){status.textContent='No se pudo guardar el límite: '+e.message;}
+  finally{$('admin-music-limit-save').disabled=false;}
+});
+const originalUnlockMusic=$('admin-unlock').onclick;
