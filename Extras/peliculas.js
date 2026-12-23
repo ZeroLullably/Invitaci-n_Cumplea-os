@@ -87,7 +87,7 @@
       if (movie.url) {
         const a = document.createElement("a");
         a.href = movie.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.textContent = movie.platform || "Abrir película";
+        a.textContent = movie.platform === "Netflix" ? "Abrir en Netflix" : "Abrir en Disney+";
         title.appendChild(a);
       } else title.textContent = movie.title || "";
       platform.textContent = movie.platform || "";
@@ -210,13 +210,13 @@
   $("movie-submit").addEventListener("click", async () => {
     const name = guest.value;
     const movies = [...rows.querySelectorAll(".movie-row")].map(row => ({
-      url: row.querySelector(".movie-title").value.trim()
+      url: row.querySelector(".movie-title").value.trim(),
+      platform: row.querySelector(".movie-platform").value
     })).filter(movie => movie.url);
     if (!name) return setStatus("Selecciona tu nombre de la lista.", true);
-    if (!movies.length) return setStatus("Agrega al menos una película antes de guardar.", true);
+    if (!movies.length) return setStatus("Coloca un enlace válido de Netflix o Disney+ antes de guardar.", true);
     if (movies.length > remaining) return setStatus("Solo puedes registrar dos películas en total.", true);
-    if (movies.some(movie => !movie.url)) return setStatus("Pega el enlace de cada película.", true);
-    if (movies.some(movie => !/^https:\/\/(www\.)?(netflix\.com|disneyplus\.com)(\/|$)/i.test(movie.url))) return setStatus("Coloca un enlace válido de Netflix o Disney+.", true);
+    if (movies.some(movie => !/^https:\/\/(www\.)?([a-z0-9-]+\.)*(netflix\.com|disneyplus\.com)(\/|$)/i.test(movie.url))) return setStatus("Coloca un enlace válido de Netflix o Disney+.", true);
 
     const button = $("movie-submit");
     button.disabled = true;

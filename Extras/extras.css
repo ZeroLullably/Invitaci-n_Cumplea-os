@@ -12,3 +12,4 @@
 .music-card .movie-actions{margin-top:16px}
 .music-card .movie-status{margin-top:14px}
 @media(max-width:650px){.extras-page{padding-left:14px;padding-right:14px}.extras-subsection{margin:22px auto 30px}}
+\n.movie-row{display:block;width:100%}.movie-row .movie-title{display:block;width:100%;box-sizing:border-box}\n
