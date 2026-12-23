@@ -124,7 +124,7 @@ html body .assignment-preview-card .card-item strong {
   font-synthesis: none;
 }
 html body .assignment-preview-card .card-note {
-  font-family: "Western Choice", Georgia, serif !important;
+  font-family: "InviteJellyka", cursive !important;
   font-synthesis: none;
 }
 html body .assignment-preview-card .card-intro {
@@ -135,4 +135,21 @@ html body .assignment-preview-card .card-item {
   margin-bottom: 4px !important;
   padding-top: 6px !important;
   padding-bottom: 6px !important;
+}
+
+/* Fuentes de la tarjeta dentro del panel:
+   estas reglas evitan que los estilos generales del administrador las sobrescriban. */
+#admin-workspace .assignment-preview-card h5,
+#admin-workspace .assignment-preview-card .card-name {
+  font-family: "InviteAesthetic", Georgia, serif !important;
+}
+#admin-workspace .assignment-preview-card .card-intro,
+#admin-workspace .assignment-preview-card .card-item,
+#admin-workspace .assignment-preview-card .card-item strong {
+  font-family: "InviteAppleGaramond", Georgia, serif !important;
+}
+#admin-workspace .assignment-preview-card .card-note {
+  font-family: "InviteJellyka", cursive !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
 }

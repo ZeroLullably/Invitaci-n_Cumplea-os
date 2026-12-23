@@ -23,7 +23,8 @@ async function ensureInvitationFonts(){
   document.fonts.load('400 18px "InviteAppleGaramond"'),
   document.fonts.load('700 18px "InviteAppleGaramond"'),
   document.fonts.load('400 48px "Western Choice"'),
-  document.fonts.load('400 32px "Western Choice"')
+  document.fonts.load('400 32px "Western Choice"'),
+  document.fonts.load('400 48px "InviteJellyka"', "Gracias")
  ]);
  await document.fonts.ready;
 }

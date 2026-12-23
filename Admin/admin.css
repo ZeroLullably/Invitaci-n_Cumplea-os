@@ -30,14 +30,16 @@
 .allergy-reference{padding:12px}
 .assignment-preview-grid{grid-template-columns:1fr}
 }
-#admin-workspace, #admin-workspace * {
-  font-family: "Apple Garamond", Georgia, serif !important;
+/* La tipografía base se hereda desde el contenedor.
+   No forzar * aquí: las tarjetas necesitan aplicar sus propias fuentes. */
+#admin-workspace {
+  font-family: "Apple Garamond", Georgia, serif;
 }
 #admin-workspace button, #admin-workspace .admin-actions button {
   font-family: "Aesthetic", Georgia, serif !important;
 }
 #admin-workspace input, #admin-workspace textarea, #admin-workspace select,
-#admin-workspace label, #admin-workspace p, #admin-workspace h3,
+#admin-workspace label, #admin-workspace h3,
 #admin-workspace th, #admin-workspace td, #admin-workspace a {
   font-family: "Apple Garamond", Georgia, serif !important;
 }
