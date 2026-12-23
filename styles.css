@@ -773,7 +773,9 @@ html body > main.page.subpage {
   padding: 0 24px 38px !important;
 }
 html body > main.page.subpage > nav {
-  width: min(960px, calc(100% - 0px));
+  /* Igual que la navegación de Inicio, Extras e Ingredientes. */
+  box-sizing: border-box;
+  width: min(960px, calc(100% - 72px));
   max-width: 960px;
   margin: 0 auto 16px;
 }
@@ -819,7 +821,7 @@ html body .title-frame h1 {
 }
 @media (max-width: 650px) {
   html body > main.page.subpage { padding: 0 10px 25px !important; }
-  html body > main.page.subpage > nav { width: 100%; }
+  html body > main.page.subpage > nav { width: calc(100% - 28px); max-width: none; }
   html body > main.page.subpage > .page-content { margin-top: 14px; padding: 22px 10px 30px; }
   html body > main.page.subpage .details-activity { grid-template-columns: 1fr; gap: 16px; }
   html body > main.page.subpage #confirmar { min-height: 330px; }
