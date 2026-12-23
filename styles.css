@@ -714,3 +714,17 @@ nav a { flex: 0 1 auto; white-space: nowrap; }
 .rules-list li:last-child { margin-bottom: 0; }
 .rules-closing { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #e4dcc0; text-align: center; font-size: 19px; font-style: italic; }
 @media (max-width: 650px) { .rules-card { padding: 19px 17px; } .rules-list { padding-left: 19px; } .rules-closing { font-size: 17px; } }
+
+/* Botón de asistencia consistente en todas las secciones */
+nav a.nav-assistance {
+  display: inline-block;
+  color: #34472b;
+  background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.28)), var(--green2);
+  border: 1px solid #a6b85d;
+  border-radius: 30px;
+  padding: 8px 18px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 5px rgba(80,90,40,.10);
+  text-shadow: 0 1px 0 rgba(255,255,255,.85);
+}
+nav a.nav-assistance:hover { filter: brightness(1.03); }
+@media (max-width:650px) { nav a.nav-assistance { padding: 7px 12px; } }

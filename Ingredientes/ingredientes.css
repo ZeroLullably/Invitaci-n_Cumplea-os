@@ -1,0 +1,96 @@
+
+/* Página de ingredientes: tarjeta centrada y de proporción controlada. */
+.ingredients-page {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 34px 18px 54px;
+  box-sizing: border-box;
+  text-align: center;
+}
+.ingredients-page > #ingrediente > p {
+  max-width: 620px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.ingredients-page .ingredient-card {
+  box-sizing: border-box;
+  width: min(100%, 680px);
+  max-width: 680px !important;
+  margin: 28px auto 0 !important;
+  padding: 30px;
+}
+.ingredients-page #guest-name {
+  max-width: 520px;
+  margin: 0 auto;
+}
+.ingredients-page #ingredient-result {
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.ingredients-page .public-assignment-card {
+  width: 100%;
+  max-width: 450px;
+  margin: 24px auto 0;
+  display: grid;
+  justify-items: center;
+}
+.ingredients-page .public-assignment-card .assignment-preview-card {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 360 / 598;
+  padding: 17% 13% 19%;
+  text-align: center;
+  align-items: center;
+}
+.ingredients-page .public-assignment-card .assignment-preview-card h5 {
+  width: 100%;
+  max-width: 88%;
+  margin: 4% auto 3%;
+  font-size: clamp(1.55rem, 3.8vw, 1.85rem);
+  line-height: 1.2;
+  text-align: center;
+}
+.ingredients-page .public-assignment-card .assignment-preview-card .card-intro {
+  width: 82%;
+  max-width: 310px;
+  margin: 1% auto 3% !important;
+  font-size: clamp(1.05rem, 2.6vw, 1.22rem);
+  line-height: 1.4;
+  text-align: center;
+}
+.ingredients-page .public-assignment-card .assignment-preview-card .card-item {
+  width: 80%;
+  max-width: 310px;
+  margin: 1.5% auto !important;
+  padding: 2% 4px !important;
+  font-size: clamp(1rem, 2.5vw, 1.16rem);
+  line-height: 1.35;
+  text-align: center;
+}
+.ingredients-page .public-assignment-card .assignment-preview-card .card-item strong {
+  font-size: clamp(1rem, 2.5vw, 1.16rem);
+  text-align: center;
+}
+.ingredients-page .public-assignment-card .assignment-preview-card .card-note {
+  left: 0;
+  right: 0;
+  bottom: 19%;
+  font-size: clamp(2.7rem, 6vw, 3.25rem);
+  text-align: center;
+}
+.ingredients-page .public-assignment-card .assignment-preview-card .card-seal {
+  width: 20%;
+  height: auto;
+  aspect-ratio: 1;
+  bottom: 13%;
+}
+.ingredients-page .admin-entry { margin-top: 26px; }
+@media (max-width: 600px) {
+  .ingredients-page { padding: 28px 12px 40px; }
+  .ingredients-page .ingredient-card { padding: 20px 14px; }
+  .ingredients-page .public-assignment-card { max-width: min(100%, 450px); }
+}
