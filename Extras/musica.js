@@ -76,7 +76,7 @@
   submit.addEventListener("click",async()=>{
     if(!guest.value)return say("Selecciona tu nombre.",true);
     const url=link.value.trim();
-    if(!/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]{22}(?:[/?#].*)?$/i.test(url) && !/^spotify:track:[A-Za-z0-9]{22}$/i.test(url))
+    if(!/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}(?:-[A-Z]{2})?\/)?track\/[A-Za-z0-9]{22}(?:[/?#].*)?$/i.test(url) && !/^spotify:track:[A-Za-z0-9]{22}$/i.test(url))
       return say("Pega el enlace de una canción individual de Spotify.",true);
     submit.disabled=true;say("Agregando la canción a la playlist…");
     try{
@@ -87,7 +87,11 @@
       say(`¡"${data.title}" se agregó a la playlist! ${left?`Te quedan ${left} de ${limit} canciones.`:"Ya alcanzaste tu límite."}`);
       submit.disabled=left<=0;
       if(!panel.hidden)await loadList();
-    }catch(e){say(e.message,true);submit.disabled=false;}
+    }catch(e){
+      const message = e.message || "No se pudo agregar la canción.";
+      say(message.toLowerCase().includes("ya fue sugerida") ? "¡Esa canción ya está en la lista! Elige otra para evitar repetirla." : message, true);
+      submit.disabled=false;
+    }
   });
   loadGuests();
 })();

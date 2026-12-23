@@ -84,7 +84,12 @@
       const title = document.createElement("td");
       const platform = document.createElement("td");
 
-      title.textContent = movie.title || "";
+      if (movie.url) {
+        const a = document.createElement("a");
+        a.href = movie.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = movie.platform || "Abrir película";
+        title.appendChild(a);
+      } else title.textContent = movie.title || "";
       platform.textContent = movie.platform || "";
 
       tr.append(title, platform);
@@ -136,14 +141,18 @@
     row.className = "movie-row";
     const title = document.createElement("input");
     title.className = "movie-title";
-    title.type = "text";
-    title.maxLength = 160;
-    title.placeholder = "Nombre de la película";
-    title.setAttribute("aria-label", "Nombre de la película");
+    title.type = "url";
+    title.maxLength = 500;
+    title.placeholder = "Pega el enlace de Netflix o Disney+";
+    title.setAttribute("aria-label", "Enlace de Netflix o Disney+");
     const platform = document.createElement("select");
     platform.className = "movie-platform";
     platform.setAttribute("aria-label", "Plataforma");
     platform.innerHTML = '<option value="">Plataforma</option><option value="Disney+">Disney+</option><option value="Netflix">Netflix</option>';
+    title.addEventListener("input", () => {
+      const host = title.value.trim().toLowerCase();
+      platform.value = host.includes("netflix.com") ? "Netflix" : host.includes("disneyplus.com") ? "Disney+" : "";
+    });
     row.append(title, platform);
     rows.appendChild(row);
     updateButtons();
@@ -209,13 +218,14 @@
   $("movie-submit").addEventListener("click", async () => {
     const name = guest.value;
     const movies = [...rows.querySelectorAll(".movie-row")].map(row => ({
-      title: row.querySelector(".movie-title").value.trim(),
+      url: row.querySelector(".movie-title").value.trim(),
       platform: row.querySelector(".movie-platform").value
     })).filter(movie => movie.title || movie.platform);
     if (!name) return setStatus("Selecciona tu nombre de la lista.", true);
     if (!movies.length) return setStatus("Agrega al menos una película antes de guardar.", true);
     if (movies.length > remaining) return setStatus("Solo puedes registrar dos películas en total.", true);
-    if (movies.some(movie => !movie.title || !movie.platform)) return setStatus("Completa el nombre y la plataforma de cada película.", true);
+    if (movies.some(movie => !movie.url)) return setStatus("Pega el enlace de cada película.", true);
+    if (movies.some(movie => !/^https:\/\/(www\.)?(netflix\.com|disneyplus\.com)(\/|$)/i.test(movie.url))) return setStatus("Usa un enlace de Netflix o Disney+.", true);
 
     const button = $("movie-submit");
     button.disabled = true;
