@@ -207,12 +207,12 @@
 }
 
 #admin-workspace .assignment-preview-card h5 {
-  margin-top: 38px;
+  margin-top: -28px;
   margin-bottom: 22px;
 }
 
 #admin-workspace .assignment-preview-card .card-intro {
-  margin-top: 18px;
+  margin-top: -8px;
   margin-bottom: 18px;
 }
 
@@ -242,14 +242,14 @@
   }
 
   .assignment-preview-card .card-note {
-    bottom: 150px;
+    bottom: 160px;
     font-size: 2.9rem;
   }
 
   .assignment-preview-card .card-seal {
-    width: 112px;
-    height: 112px;
-    bottom: 118px;
+    width: 122px;
+    height: 122px;
+    bottom: 138px;
   }
 
   #admin-workspace .assignment-preview-card {
