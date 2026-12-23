@@ -1,0 +1,97 @@
+/* Sugerencias musicales: el backend valida el invitado, el límite y agrega la canción a Spotify. */
+(() => {
+  const endpoint = window.KAREN_CONFIG && window.KAREN_CONFIG.SCRIPT_URL;
+  const $ = id => document.getElementById(id);
+  const guest = $("music-guest"), link = $("music-link"), submit = $("music-submit");
+  const status = $("music-status-message"), toggle = $("music-list-toggle");
+  const panel = $("music-list-panel"), content = $("music-list-content");
+  if (!guest || !submit) return;
+  let limit = 3, saved = 0, requestNo = 0;
+
+  function say(message, error=false) {
+    status.textContent = message;
+    status.classList.toggle("is-error", error);
+  }
+  function request(params) {
+    return new Promise((resolve,reject) => {
+      const cb = "karenMusicCallback_" + (++requestNo);
+      const script = document.createElement("script");
+      const timer = setTimeout(() => { cleanup(); reject(new Error("La solicitud tardó demasiado.")); },20000);
+      function cleanup(){clearTimeout(timer);delete window[cb];script.remove();}
+      window[cb] = data => {cleanup();resolve(data);};
+      script.onerror = () => {cleanup();reject(new Error("No se pudo conectar con el servidor."));};
+      script.src = endpoint + "?" + new URLSearchParams({...params,callback:cb,_:Date.now()});
+      document.body.appendChild(script);
+    });
+  }
+  function renderSongs(songs) {
+    content.innerHTML = "";
+    if (!songs.length) { content.textContent = "Todavía no hay canciones sugeridas."; return; }
+    const table = document.createElement("table"); table.className = "movie-list-table";
+    const head = document.createElement("thead"), hr = document.createElement("tr");
+    ["Canción","Artista"].forEach(t=>{const th=document.createElement("th");th.textContent=t;hr.appendChild(th);});
+    head.appendChild(hr);table.appendChild(head);
+    const body=document.createElement("tbody");
+    songs.forEach(song=>{
+      const tr=document.createElement("tr"),td=document.createElement("td"),artist=document.createElement("td");
+      const a=document.createElement("a");a.href=song.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=song.title;
+      td.appendChild(a);artist.textContent=song.artist||"—";tr.append(td,artist);body.appendChild(tr);
+    });
+    table.appendChild(body);content.appendChild(table);
+  }
+  async function loadList(){
+    content.textContent="Cargando canciones…";
+    try{const data=await request({action:"publicMusicList"});if(!data.ok)throw new Error(data.error||"No se pudo cargar la lista.");renderSongs(data.songs||[]);}
+    catch(e){content.textContent=e.message;}
+  }
+  toggle.addEventListener("click",async()=>{
+    const opening=panel.hidden;panel.hidden=!opening;toggle.setAttribute("aria-expanded",String(opening));
+    toggle.textContent=opening?"Ocultar canciones sugeridas":"Ver canciones sugeridas";
+    if(opening)await loadList();
+  });
+  async function loadGuests(){
+    submit.disabled=true;
+    try{
+      const data=await request({action:"musicGuests"});
+      if(!data.ok)throw new Error(data.error||"No se pudieron cargar los invitados.");
+      guest.innerHTML='<option value="">Selecciona tu nombre</option>';
+      (data.guests||[]).forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;guest.appendChild(o);});
+      if(!(data.guests||[]).length)say("No se encontraron personas confirmadas.",true);
+      else say("Selecciona tu nombre para consultar cuántas canciones puedes agregar.");
+    }catch(e){guest.innerHTML='<option value="">No se pudieron cargar los nombres</option>';say(e.message,true);}
+  }
+  guest.addEventListener("change",async()=>{
+    submit.disabled=true;link.value="";saved=0;
+    if(!guest.value){say("Selecciona tu nombre para continuar.");return;}
+    say("Consultando tu límite de canciones…");
+    try{
+      const data=await request({action:"musicQuota",name:guest.value});
+      if(!data.ok)throw new Error(data.error||"No se pudo consultar tu límite.");
+      saved=Number(data.savedCount||0);limit=Number(data.limit||3);
+      const left=Math.max(0,limit-saved);
+      submit.disabled=left<=0;
+      say(left?`Te quedan ${left} de ${limit} canciones por sugerir.`:`Ya alcanzaste el máximo de ${limit} canciones.`);
+    }catch(e){say(e.message,true);}
+  });
+  submit.addEventListener("click",async()=>{
+    if(!guest.value)return say("Selecciona tu nombre.",true);
+    const url=link.value.trim();
+    if(!/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}(?:-[A-Z]{2})?\/)?track\/[A-Za-z0-9]{22}(?:[/?#].*)?$/i.test(url) && !/^spotify:track:[A-Za-z0-9]{22}$/i.test(url))
+      return say("Pega el enlace de una canción individual de Spotify.",true);
+    submit.disabled=true;say("Agregando la canción a la playlist…");
+    try{
+      const data=await request({action:"submitMusicSuggestion",name:guest.value,trackUrl:url});
+      if(!data.ok)throw new Error(data.error||"No se pudo agregar la canción.");
+      saved=Number(data.savedCount||saved+1);limit=Number(data.limit||limit);link.value="";
+      const left=Math.max(0,limit-saved);
+      say(`¡"${data.title}" se agregó a la playlist! ${left?`Te quedan ${left} de ${limit} canciones.`:"Ya alcanzaste tu límite."}`);
+      submit.disabled=left<=0;
+      if(!panel.hidden)await loadList();
+    }catch(e){
+      const message = e.message || "No se pudo agregar la canción.";
+      say(message.toLowerCase().includes("ya fue sugerida") ? "¡Esa canción ya está en la lista! Elige otra para evitar repetirla." : message, true);
+      submit.disabled=false;
+    }
+  });
+  loadGuests();
+})();

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel privado de Karen</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="admin.css?v=20261223-5">
+<link rel="stylesheet" href="../Tarjetas/tarjetas.css?v=20261223-5">
+</head>
+<body class="admin-page">
+<main class="admin-page-main">
+<header class="admin-page-header"><a href="../">← Volver a la invitación</a><h1>Panel privado de Karen</h1></header>
+<div style="max-width:520px;margin:22px auto 0">
+<button class="admin-open" id="admin-open" type="button">Panel privado de Karen</button>
+<div class="admin-panel" hidden="" id="admin-login">
+<h3>Acceso de organización</h3>
+<p>Usa tu clave de administración para abrir el panel completo o el código de prueba para consultar las tarjetas antes de tiempo.</p>
+<label for="admin-pin">Código de acceso</label>
+<input autocomplete="current-password" id="admin-pin" placeholder="Tu código" type="password"/>
+<button id="admin-unlock" type="button">Entrar</button>
+<p class="admin-error" id="admin-error" role="alert"></p>
+</div>
+<div class="admin-panel" hidden="" id="admin-workspace">
+<h3>Panel de organización</h3>
+<section class="admin-settings" aria-labelledby="admin-connection-title">
+<h3 id="admin-connection-title">Conexión con Google Sheets</h3>
+<p class="admin-note">Introduce primero tu clave privada para sincronizar invitados y guardar los ajustes.</p>
+<label for="sheets-key">Clave privada de conexión</label>
+<input autocomplete="off" id="sheets-key" placeholder="Introduce tu clave privada" type="password"/>
+<button class="secondary" id="admin-sync" type="button">Sincronizar Google Sheets</button>
+<p class="admin-note" id="sync-status" role="status"></p>
+<p class="admin-note" id="guest-count">Aún no se han importado invitados.</p>
+</section>
+
+<section class="admin-settings" aria-labelledby="admin-music-title">
+<h3 id="admin-music-title">Configuración de música</h3>
+<p class="admin-note">Define cuántas canciones puede agregar cada persona. El cambio se aplica inmediatamente a las nuevas sugerencias.</p>
+<label for="admin-music-limit">Máximo de canciones por persona (1–20)</label>
+<input id="admin-music-limit" type="number" min="1" max="20" step="1" value="3">
+<button class="secondary" id="admin-music-limit-save" type="button">Guardar límite de canciones</button>
+<p class="admin-note" id="admin-music-limit-status" role="status"></p>
+</section>
+
+<section class="admin-settings" aria-labelledby="admin-movie-title">
+<h3 id="admin-movie-title">Configuración de películas</h3>
+<p class="admin-note">Define cuántas películas puede sugerir cada persona. El cambio se aplica a las nuevas sugerencias.</p>
+<label for="admin-movie-limit">Máximo de películas por persona (1–20)</label>
+<input id="admin-movie-limit" type="number" min="1" max="20" step="1" value="2">
+<button class="secondary" id="admin-movie-limit-save" type="button">Guardar límite de películas</button>
+<p class="admin-note" id="admin-movie-limit-status" role="status"></p>
+</section>
+
+<h3>Organización de ingredientes</h3>
+<p class="admin-note">La lista se obtiene directamente de Google Sheets. Se importan únicamente las personas que respondieron «Sí, asistiré».</p>
+<textarea aria-hidden="true" hidden="" id="admin-guests"></textarea>
+<textarea aria-hidden="true" hidden="" id="admin-allergies"></textarea>
+<section aria-live="polite" class="allergy-reference">
+<h4>Referencia de alergias / restricciones</h4>
+<p>Información privada para que puedas tenerla en cuenta al organizar los ingredientes. No aparecerá en la tabla de asignaciones.</p>
+<div id="admin-allergy-reference">Sin datos importados todavía.</div>
+</section>
+<label for="admin-recipes">Ingrediente 1 · Ingredientes de la receta (uno por línea)</label>
+<textarea id="admin-recipes" placeholder="Harina de trigo — 250 g
+Azúcar — 150 g
+Mantequilla — 200 g
+Vainilla — 1 cucharadita" rows="5"></textarea>
+<label for="admin-decor">Ingrediente 2 · Decoración (uno por línea)</label>
+<textarea id="admin-decor" placeholder="Chispas de colores
+Betún
+Perlitas comestibles
+Flores de azúcar" rows="5"></textarea>
+<p class="admin-note">Cada invitado recibirá como máximo un ingrediente de receta y uno decorativo. Ningún ingrediente se repetirá. Si no hay suficientes ingredientes de una categoría para todos, algunas personas recibirán solo uno.</p>
+<div class="admin-actions">
+<button id="admin-draw" type="button">Sortear 2 por persona</button>
+<button class="secondary" id="admin-save" type="button">Guardar cambios</button>
+<button aria-expanded="false" class="secondary" id="admin-preview-toggle" type="button">Probar consulta individual de tarjetas</button>
+</div>
+<p class="admin-note" id="admin-status" role="status"></p>
+<section aria-live="polite" class="assignment-preview" hidden="" id="admin-preview">
+<h4>Prueba de consulta individual</h4>
+<p>Selecciona un nombre para mostrar únicamente la tarjeta de esa persona, igual que en la consulta pública de asignaciones.</p>
+<label for="admin-preview-name">Selecciona el nombre</label>
+<select id="admin-preview-name" style="display:block;width:100%;max-width:360px;margin:10px auto 0;padding:12px;border:1px solid #b4bd69;border-radius:12px;background:#fffdf6;color:#34472b;font-size:16px">
+<option value="">Selecciona una persona</option>
+</select>
+<div class="assignment-preview-grid" id="admin-preview-grid"></div>
+</section>
+<div class="admin-table-wrap">
+<table class="admin-table">
+<thead><tr><th>Invitado</th><th>Ingrediente 1 · Receta</th><th>Ingrediente 2 · Decoración</th></tr></thead>
+<tbody id="admin-rows"><tr><td colspan="3">Aún no hay asignaciones.</td></tr></tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+<script src="../Tarjetas/tarjetas.js?v=20261223-5"></script>
+<script src="../config.js?v=20261223-5"></script>
+<script src="admin.js?v=20261223-5"></script>
+</body>
+</html>
