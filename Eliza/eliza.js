@@ -48,6 +48,8 @@
           <p id="eliza-presence-status">Preparando la conexión…</p>
           <div id="eliza-presence-list" class="eliza-presence-list"></div>
           <p id="eliza-presence-selected">Todavía no has elegido una sesión.</p>
+          <button id="eliza-enter-session" type="button" disabled>Entrar a la sesión</button>
+          <p id="eliza-remote-status" aria-live="polite"></p>
         </div>
       </div>
     </div>
@@ -140,12 +142,28 @@
   }
 
   controls.querySelectorAll("[data-eliza-action]").forEach(button => {
-    button.addEventListener("click", () => performAction(button.dataset.elizaAction));
+    button.addEventListener("click", () => {
+      const actionName = button.dataset.elizaAction;
+      if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteAction === "function") {
+        const sent = window.elizaSendRemoteAction(actionName);
+        if (sent) {
+          say(`Jejeje... ¡${actionName === "burlarse" ? "a molestar" : "allá voy"}!`);
+          return;
+        }
+      }
+      performAction(actionName);
+    });
   });
 
-  // Evento reservado para cuando Eliza entre visualmente en otra sesión.
+  // Reacciones remotas recibidas desde la sesión de Eliza.
   window.addEventListener("eliza:remote-enter", () => {
     performAction("saludar", "¡Holiiii! Eliza se coló en tu sesión.");
+  });
+  window.addEventListener("eliza:remote-action", event => {
+    const detail = event.detail || {};
+    if (detail.action && actions[detail.action]) {
+      performAction(detail.action, detail.message || actions[detail.action].message);
+    }
   });
 
   document.querySelectorAll("nav a").forEach(link => {

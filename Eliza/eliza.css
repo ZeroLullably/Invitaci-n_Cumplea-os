@@ -96,3 +96,11 @@ nav a:hover .eliza-nav-face, nav a:focus-visible .eliza-nav-face { transform: ro
 @media (prefers-reduced-motion: reduce) {
   #eliza-toggle, #eliza-popover, #eliza-character, #eliza-speech, .eliza-nav-face, #eliza-action-character { animation: none !important; transition: none !important; }
 }
+
+#eliza-enter-session {
+  width:100%; margin-top:7px; border:1px solid #a7b86a; border-radius:9px; padding:8px 10px;
+  background:#e8edce; color:#40502c; font:15px "Apple Garamond", Georgia, serif; cursor:pointer;
+}
+#eliza-enter-session:disabled { opacity:.48; cursor:not-allowed; }
+#eliza-remote-status { margin:5px 0 0; min-height:0; color:#657343; font-size:12px; line-height:1.25; }
+#eliza-remote-status:empty { display:none; }

@@ -4,13 +4,14 @@
   const listEl = document.getElementById("eliza-presence-list");
   const countEl = document.getElementById("eliza-online-count");
   const selectedEl = document.getElementById("eliza-presence-selected");
-  if (!statusEl || !listEl || !countEl || !selectedEl) return;
+  const enterButton = document.getElementById("eliza-enter-session");
+  const remoteStatus = document.getElementById("eliza-remote-status");
+  if (!statusEl || !listEl || !countEl || !selectedEl || !enterButton) return;
 
   const config = window.ELIZA_FIREBASE_CONFIG;
   const configured = window.ELIZA_FIREBASE_ENABLED === true &&
     config && config.apiKey && !String(config.apiKey).startsWith("PEGA_") &&
     config.databaseURL && !String(config.databaseURL).includes("TU_PROYECTO");
-
   if (!configured) {
     statusEl.textContent = "Falta conectar Firebase para detectar a otros invitados en vivo.";
     countEl.textContent = "—";
@@ -22,7 +23,6 @@
     "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js",
     "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"
   ];
-
   function loadScript(url) {
     return new Promise((resolve, reject) => {
       const existing = [...document.scripts].find(s => s.src === url);
@@ -34,15 +34,13 @@
       document.head.appendChild(script);
     });
   }
-
   function getSessionId() {
     const key = "eliza-presence-session";
     try {
       let id = sessionStorage.getItem(key);
       if (!id) {
-        id = window.crypto && crypto.randomUUID
-          ? crypto.randomUUID()
-          : "tab-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+        id = window.crypto && crypto.randomUUID ? crypto.randomUUID() :
+          "tab-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
         sessionStorage.setItem(key, id);
       }
       return id;
@@ -50,7 +48,6 @@
       return "tab-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
     }
   }
-
   function pageLabel() {
     const path = location.pathname.toLowerCase();
     if (path.includes("ingredientes")) return "Ingredientes";
@@ -60,22 +57,43 @@
     return "Inicio";
   }
 
-  function renderSessions(snapshot, ownUid, ownSessionId) {
+  let app, db, ownUid, ownSessionId, ownRef;
+  let selectedPath = "";
+  let selectedLabel = "";
+  let remoteMode = false;
+  let remoteListener = null;
+  const actionNames = new Set(["burlarse", "saludar", "sonreir", "enojarse"]);
+
+  function dispatchRemote(action, message) {
+    window.dispatchEvent(new CustomEvent(action === "enter" ? "eliza:remote-enter" : "eliza:remote-action", {
+      detail: { action, message }
+    }));
+  }
+
+  function selectSession(path, label) {
+    selectedPath = path;
+    selectedLabel = label;
+    window.ELIZA_TARGET_SESSION_PATH = path;
+    window.ELIZA_TARGET_SESSION_LABEL = label;
+    try { localStorage.setItem("eliza-target-session", path); } catch (_) {}
+    selectedEl.textContent = `Sesión elegida: ${label}.`;
+    enterButton.disabled = false;
+    enterButton.textContent = remoteMode ? "Ya estás dentro de esta sesión" : "Entrar a la sesión";
+    if (typeof window.elizaSay === "function") window.elizaSay("¡Ya elegí a mi próxima víctima! Jejeje.");
+  }
+
+  function renderSessions(snapshot) {
     const sessions = [];
     snapshot.forEach(userNode => {
       userNode.forEach(sessionNode => {
         if (userNode.key === ownUid && sessionNode.key === ownSessionId) return;
         const data = sessionNode.val() || {};
-        sessions.push({
-          path: `${userNode.key}/${sessionNode.key}`,
-          data
-        });
+        sessions.push({ path: `${userNode.key}/${sessionNode.key}`, data });
       });
     });
     sessions.sort((a, b) => Number(a.data.connectedAt || 0) - Number(b.data.connectedAt || 0));
     countEl.textContent = String(sessions.length + 1);
     listEl.replaceChildren();
-
     if (!sessions.length) {
       const empty = document.createElement("span");
       empty.textContent = "Por ahora solo estás tú.";
@@ -84,41 +102,86 @@
       listEl.appendChild(empty);
       return;
     }
-
     sessions.forEach((session, index) => {
       const row = document.createElement("div");
       row.className = "eliza-presence-item";
       const label = document.createElement("span");
-      label.textContent = `Invitado ${index + 1} · ${session.data.page || "En la invitación"}`;
+      const sessionLabel = `Invitado ${index + 1} · ${session.data.page || "En la invitación"}`;
+      label.textContent = sessionLabel;
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = "Entrar";
-      button.setAttribute("aria-label", `Elegir la sesión de ${label.textContent}`);
-      button.addEventListener("click", () => {
-        window.ELIZA_TARGET_SESSION_PATH = session.path;
-        window.ELIZA_TARGET_SESSION_LABEL = label.textContent;
-        try { localStorage.setItem("eliza-target-session", session.path); } catch (_) {}
-        selectedEl.textContent = `Sesión elegida: ${label.textContent}.`;
-        if (typeof window.elizaSay === "function") window.elizaSay("¡Ya elegí a mi próxima víctima! Jejeje.");
-      });
+      button.textContent = selectedPath === session.path ? "Elegido" : "Elegir";
+      button.setAttribute("aria-label", `Elegir la sesión de ${sessionLabel}`);
+      button.addEventListener("click", () => selectSession(session.path, sessionLabel));
       row.append(label, button);
       listEl.appendChild(row);
     });
+    if (selectedPath && !sessions.some(item => item.path === selectedPath)) {
+      selectedPath = "";
+      selectedLabel = "";
+      remoteMode = false;
+      window.ELIZA_REMOTE_MODE = false;
+      enterButton.disabled = true;
+      enterButton.textContent = "Entrar a la sesión";
+      selectedEl.textContent = "La sesión elegida se desconectó. Elige otra.";
+      remoteStatus.textContent = "El invitado salió de la página.";
+      if (remoteListener) { remoteListener.off(); remoteListener = null; }
+    }
   }
+
+  function sendRemote(action) {
+    if (!remoteMode || !selectedPath || !actionNames.has(action)) return false;
+    const parts = selectedPath.split("/");
+    if (parts.length !== 2) return false;
+    const [targetUid, targetSessionId] = parts;
+    const eventsRef = db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`);
+    eventsRef.push({
+      action,
+      sender: "Eliza",
+      createdAt: firebase.database.ServerValue.TIMESTAMP
+    }).then(() => {
+      remoteStatus.textContent = `Reacción enviada a ${selectedLabel}.`;
+    }).catch(error => {
+      remoteStatus.textContent = "No se pudo enviar la reacción. Revisa las reglas de Firebase.";
+      console.error("Eliza remote action:", error);
+    });
+    return true;
+  }
+  window.elizaSendRemoteAction = sendRemote;
+
+  enterButton.addEventListener("click", () => {
+    if (!selectedPath) return;
+    const parts = selectedPath.split("/");
+    if (parts.length !== 2) return;
+    const [targetUid, targetSessionId] = parts;
+    const eventRef = db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`).push();
+    eventRef.set({
+      action: "enter",
+      sender: "Eliza",
+      createdAt: firebase.database.ServerValue.TIMESTAMP
+    }).then(() => {
+      remoteMode = true;
+      window.ELIZA_REMOTE_MODE = true;
+      enterButton.textContent = "Dentro de esta sesión";
+      remoteStatus.textContent = `Eliza está visitando: ${selectedLabel}.`;
+      if (typeof window.elizaSay === "function") window.elizaSay("¡Ya me colé! Ahora puedo hacer travesuras aquí.");
+    }).catch(error => {
+      remoteStatus.textContent = "No se pudo entrar. Revisa las reglas de Firebase.";
+      console.error("Eliza remote enter:", error);
+    });
+  });
 
   Promise.all(scriptUrls.map(loadScript)).then(() => {
     const appName = "eliza-presence";
-    const app = firebase.apps.find(item => item.name === appName) ||
-      firebase.initializeApp(config, appName);
+    app = firebase.apps.find(item => item.name === appName) || firebase.initializeApp(config, appName);
     const auth = app.auth();
-    const db = app.database();
-
+    db = app.database();
     statusEl.textContent = "Identificando esta sesión…";
     return auth.signInAnonymously().then(credential => {
-      const ownUid = credential.user.uid;
-      const ownSessionId = getSessionId();
+      ownUid = credential.user.uid;
+      ownSessionId = getSessionId();
       const presenceRoot = db.ref("eliza/presence");
-      const ownRef = presenceRoot.child(ownUid).child(ownSessionId);
+      ownRef = presenceRoot.child(ownUid).child(ownSessionId);
       const connectedRef = db.ref(".info/connected");
 
       statusEl.textContent = "Conectando con la invitación…";
@@ -138,14 +201,24 @@
         });
       });
 
-      presenceRoot.on("value",
-        snapshot => renderSessions(snapshot, ownUid, ownSessionId),
-        error => {
-          statusEl.textContent = "No se pudo leer la lista de invitados. Revisa las reglas de Firebase.";
-          console.error("Eliza presence:", error);
-        }
-      );
+      // Cada visitante escucha exclusivamente las reacciones dirigidas a su propia pestaña.
+      const ownReactionsRef = db.ref(`eliza/reactions/${ownUid}/${ownSessionId}`);
+      const listenerStartedAt = Date.now();
+      remoteListener = ownReactionsRef;
+      ownReactionsRef.on("child_added", snapshot => {
+        const event = snapshot.val() || {};
+        const createdAt = Number(event.createdAt || 0);
+        if (createdAt && createdAt < listenerStartedAt - 15000) return;
+        if (event.action === "enter") dispatchRemote("enter");
+        else if (actionNames.has(event.action)) dispatchRemote(event.action);
+        // El historial se limpia después de reproducir para no repetir reacciones al recargar.
+        snapshot.ref.remove().catch(error => console.warn("No se pudo limpiar la reacción:", error));
+      }, error => console.error("Eliza incoming reactions:", error));
 
+      presenceRoot.on("value", renderSessions, error => {
+        statusEl.textContent = "No se pudo leer la lista de invitados. Revisa las reglas de Firebase.";
+        console.error("Eliza presence:", error);
+      });
       window.addEventListener("pagehide", () => ownRef.remove());
     });
   }).catch(error => {

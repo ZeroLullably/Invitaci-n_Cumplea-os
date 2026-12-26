@@ -1,11 +1,6 @@
 /*
- * Configuración opcional de Firebase para la presencia de Eliza.
- * Completa los valores desde Firebase Console > Project settings > Your apps.
- * Después crea una Realtime Database, habilita Authentication > Anonymous y coloca su URL en databaseURL.
- *
- * No pegues aquí claves privadas ni secretos de servidor. La configuración web
- * de Firebase identifica el proyecto; las reglas de Realtime Database controlan
- * qué puede leer y escribir cada visitante.
+ * Configuración de Firebase para la presencia y las reacciones remotas de Eliza.
+ * Configuración web del proyecto de la invitación.
  */
 window.ELIZA_FIREBASE_ENABLED = true;
 window.ELIZA_FIREBASE_CONFIG = {
