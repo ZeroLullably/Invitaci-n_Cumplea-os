@@ -24,7 +24,9 @@
       .replace(/\s+/g, " ").trim().toLocaleLowerCase("es");
   }
   function targetGuestName() {
-    let name = window.ELIZA_TARGET_SESSION_NAME || "";
+    let name = "";
+    try { name = sessionStorage.getItem("karen-target-guest-name") || ""; } catch (_) {}
+    if (!name) name = window.ELIZA_TARGET_SESSION_NAME || "";
     if (!name) {
       try {
         name = sessionStorage.getItem("karen-target-session-name") ||
@@ -250,6 +252,7 @@
   }
 
   guest.addEventListener("change", () => {
+    window.dispatchEvent(new CustomEvent("karen:guest-name", { detail: { name: guest.value || "" } }));
     if (!guest.value) {
       remaining = currentLimit;
       rows.innerHTML = "";

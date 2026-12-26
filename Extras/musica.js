@@ -16,7 +16,9 @@
       .replace(/\s+/g, " ").trim().toLocaleLowerCase("es");
   }
   function targetGuestName() {
-    let name = window.ELIZA_TARGET_SESSION_NAME || "";
+    let name = "";
+    try { name = sessionStorage.getItem("karen-target-guest-name") || ""; } catch (_) {}
+    if (!name) name = window.ELIZA_TARGET_SESSION_NAME || "";
     if (!name) {
       try {
         name = sessionStorage.getItem("karen-target-session-name") ||
@@ -108,6 +110,7 @@
     }catch(e){guest.innerHTML='<option value="">No se pudieron cargar los nombres</option>';say(e.message,true);}
   }
   guest.addEventListener("change",async()=>{
+    window.dispatchEvent(new CustomEvent("karen:guest-name", { detail: { name: guest.value || "" } }));
     submit.disabled=true;link.value="";saved=0;
     if(!guest.value){say("Selecciona tu nombre para continuar.");return;}
     say("Consultando tu límite de canciones…");

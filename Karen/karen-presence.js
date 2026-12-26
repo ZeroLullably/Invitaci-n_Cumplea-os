@@ -68,7 +68,7 @@
   try {
     selectedPath = sessionStorage.getItem("karen-target-session") || "";
     selectedLabel = sessionStorage.getItem("karen-target-session-label") || "";
-    window.ELIZA_TARGET_SESSION_NAME = sessionStorage.getItem("karen-target-session-name") || selectedLabel.split(" · ")[0] || "";
+    window.ELIZA_TARGET_SESSION_NAME = sessionStorage.getItem("karen-target-guest-name") || sessionStorage.getItem("karen-target-session-name") || selectedLabel.split(" · ")[0] || "";
     remoteMode = sessionStorage.getItem("karen-remote-session-active") === "1" && !!selectedPath;
   } catch (_) {}
   let remoteListener = null;
@@ -82,18 +82,20 @@
     window.dispatchEvent(new CustomEvent(eventName, { detail: { action, message } }));
   }
 
-  function selectSession(path, label) {
+  function selectSession(path, label, guestName = "") {
     if (remoteMode) leaveRemoteSession();
     selectedPath = path;
     selectedLabel = label;
     window.ELIZA_TARGET_SESSION_PATH = path;
     window.ELIZA_TARGET_SESSION_LABEL = label;
     const selectedName = String(label || "Invitado").split(" · ")[0].trim();
-    window.ELIZA_TARGET_SESSION_NAME = selectedName;
+    const selectedGuestName = String(guestName || selectedName).trim();
+    window.ELIZA_TARGET_SESSION_NAME = selectedGuestName;
     try {
       sessionStorage.setItem("karen-target-session", path);
       sessionStorage.setItem("karen-target-session-label", label);
       sessionStorage.setItem("karen-target-session-name", selectedName);
+      sessionStorage.setItem("karen-target-guest-name", selectedGuestName);
       sessionStorage.removeItem("karen-remote-session-active");
     } catch (_) {}
     selectedEl.textContent = `Sesión elegida: ${label}.`;
@@ -128,12 +130,13 @@
       const label = document.createElement("span");
       const displayName = String(session.data.name || "Invitado").slice(0, 32);
       const sessionLabel = `${displayName} · ${session.data.page || "En la invitación"}`;
+      const sessionGuestName = String(session.data.guestName || "").trim();
       label.textContent = sessionLabel;
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = selectedPath === session.path ? (remoteMode ? "Conectada" : "Elegida") : "Elegir";
       button.setAttribute("aria-label", `Elegir la sesión de ${sessionLabel}`);
-      button.addEventListener("click", () => selectSession(session.path, sessionLabel));
+      button.addEventListener("click", () => selectSession(session.path, sessionLabel, sessionGuestName));
       row.append(label, button);
       listEl.appendChild(row);
     });
@@ -144,6 +147,7 @@
       try {
         sessionStorage.removeItem("karen-target-session");
         sessionStorage.removeItem("karen-target-session-label");
+        sessionStorage.removeItem("karen-target-guest-name");
         sessionStorage.removeItem("karen-remote-session-active");
       } catch (_) {}
       window.ELIZA_REMOTE_MODE = false;
@@ -298,6 +302,7 @@
         }
         ownRef.onDisconnect().remove().then(() => ownRef.set({
           name: visitorName,
+          guestName: (function(){ try { return sessionStorage.getItem("karen-own-guest-name") || ""; } catch (_) { return ""; } })(),
           page: pageLabel(),
           connectedAt: firebase.database.ServerValue.TIMESTAMP
         })).then(() => {
@@ -306,6 +311,15 @@
           statusEl.textContent = "Firebase rechazó la conexión. Revisa las reglas de la base de datos.";
           console.error("Karen presence:", error);
         });
+      });
+
+      window.addEventListener("karen:guest-name", event => {
+        const guestName = String(event.detail && event.detail.name || "").trim();
+        try {
+          if (guestName) sessionStorage.setItem("karen-own-guest-name", guestName);
+          else sessionStorage.removeItem("karen-own-guest-name");
+        } catch (_) {}
+        if (ownRef) ownRef.update({ guestName }).catch(error => console.error("Karen guest name:", error));
       });
 
       // Cada visitante escucha exclusivamente las reacciones dirigidas a su propia pestaña.
