@@ -271,7 +271,10 @@
     toggle.setAttribute("aria-expanded", String(open));
     popover.setAttribute("aria-hidden", String(!open));
     if (open) {
-      showMenu();
+      // Mantener abierto el panel privado mientras siga desbloqueado en esta pestaña,
+      // incluso después de navegar entre las secciones del sitio.
+      if (isUnlocked()) showUnlockedPanel();
+      else showMenu();
     }
   }
 
