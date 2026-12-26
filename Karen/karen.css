@@ -1,0 +1,82 @@
+/* Karen: módulo visual independiente */
+#eliza-widget, #eliza-widget * { box-sizing: border-box; }
+#eliza-widget { position: fixed; left: 16px; bottom: 16px; z-index: 10000; font-family: "Apple Garamond", Georgia, serif; }
+#eliza-toggle { display:inline-flex; align-items:center; gap:8px; border:1px solid #a7b86a; border-radius:999px; padding:10px 18px; color:#40502c; background:#fffaf0; box-shadow:0 4px 14px #3d4b2528; font:17px "Aesthetic",Georgia,serif; cursor:pointer; transition:transform .2s ease,box-shadow .2s ease; }
+#eliza-toggle:hover { transform:translateY(-2px); box-shadow:0 7px 18px #3d4b2533; }
+#eliza-toggle:focus-visible,#eliza-widget button:focus-visible,#eliza-code:focus-visible { outline:3px solid #c4a34f; outline-offset:3px; }
+#eliza-toggle .eliza-toggle-spark { color:#b69a45; font-size:18px; }
+#eliza-popover { position:absolute; left:0; bottom:56px; width:min(292px,calc(100vw - 32px)); display:flex; flex-direction:column; align-items:flex-start; gap:0; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(18px) scale(.94); transform-origin:bottom left; transition:opacity .24s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility .24s; }
+#eliza-widget.is-open #eliza-popover { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); }
+.eliza-stage { position:relative; min-height:132px; width:100%; display:flex; align-items:flex-end; }
+#eliza-character { width:148px; max-width:64vw; height:auto; object-fit:contain; display:block; filter:drop-shadow(0 5px 5px #3e38232b); animation:eliza-arrive .48s cubic-bezier(.18,.9,.25,1.2) both; transform-origin:bottom left; }
+#eliza-speech { position:relative; margin:-5px 0 0 12px; max-width:265px; padding:10px 14px; border:1px solid #d9c99b; border-radius:16px 16px 16px 4px; background:#fffaf0; color:#4b5134; box-shadow:0 4px 12px #3d4b251c; font-size:17px; line-height:1.2; }
+#eliza-widget.is-talking #eliza-speech { animation:eliza-pop .3s ease both; }
+#eliza-login,#eliza-controls { width:min(292px,calc(100vw - 36px)); margin:9px 0 0 8px; padding:11px 12px; border:1px solid #d9c99b; border-radius:14px; background:#fffaf0; color:#4b5134; box-shadow:0 4px 12px #3d4b251c; }
+#eliza-login[hidden],#eliza-controls[hidden] { display:none !important; }
+#eliza-login label { display:block; margin-bottom:7px; font-size:16px; }
+.eliza-login-row { display:flex; gap:6px; }
+#eliza-code { min-width:0; flex:1; border:1px solid #d8cba8; border-radius:8px; padding:8px 9px; background:#fff; color:#4b5134; font:15px Georgia,serif; }
+#eliza-login button,.eliza-action-grid button,.eliza-presence-list button { border:1px solid #a7b86a; border-radius:9px; padding:7px 10px; background:#f1f3df; color:#40502c; font:15px "Apple Garamond",Georgia,serif; cursor:pointer; transition:transform .16s ease,background .16s ease; }
+#eliza-login button:hover,.eliza-action-grid button:hover,.eliza-presence-list button:hover { transform:translateY(-1px); background:#e8edce; }
+#eliza-login-error { min-height:0; margin:5px 0 0; color:#a34b42; font-size:14px; }
+#eliza-login-error:empty { display:none; }
+.eliza-panel-title { margin:0 0 8px; font-size:16px; color:#59623d; }
+.eliza-action-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.eliza-action-grid button { min-height:35px; }
+#eliza-presence { margin-top:10px; padding-top:9px; border-top:1px solid #e7dcc0; }
+.eliza-presence-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 5px; font-size:15px; color:#59623d; }
+#eliza-presence-status { margin:0 0 7px; color:#77745f; font-size:13px; line-height:1.25; }
+.eliza-presence-list { display:flex; flex-direction:column; gap:5px; max-height:130px; overflow:auto; }
+.eliza-presence-item { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:13px; }
+.eliza-presence-item span { min-width:0; overflow-wrap:anywhere; }
+.eliza-presence-list button { flex:none; padding:4px 8px; font-size:13px; }
+#eliza-presence-selected { margin:6px 0 0; color:#657343; font-size:13px; }
+.eliza-nav-face { display:inline-block; width:25px; height:25px; object-fit:contain; vertical-align:middle; margin-right:3px; clip-path:inset(3% 4% 3% 4% round 22%); filter:drop-shadow(0 1px 1px #57452a20); transition:transform .18s ease; }
+nav a:hover .eliza-nav-face,nav a:focus-visible .eliza-nav-face { transform:rotate(-8deg) scale(1.16); }
+/* Escaparate grande: visible también sin abrir el panel privado. */
+#eliza-showcase { position:fixed; right:2.2vw; bottom:12vh; width:clamp(250px,25vw,410px); z-index:9998; display:flex; flex-direction:column; align-items:center; pointer-events:none; opacity:0; visibility:hidden; transform:translate(28px,20px) scale(.88); }
+#eliza-showcase.is-visible { visibility:visible; animation:eliza-showcase-arrive .55s ease-out both; }
+#eliza-showcase-character { display:block; width:100%; max-height:47vh; height:auto; object-fit:contain; filter:drop-shadow(0 7px 8px #3e382230); transform-origin:bottom center; }
+#eliza-showcase-speech { align-self:flex-start; max-width:94%; margin:-4px 0 0 8%; padding:11px 15px; border:1px solid #d9c99b; border-radius:16px 16px 16px 4px; background:#fffaf0; color:#4b5134; box-shadow:0 4px 12px #3d4b251c; font-size:clamp(16px,1.45vw,20px); line-height:1.22; }
+#eliza-showcase.is-speaking #eliza-showcase-speech { animation:eliza-pop .3s ease both; }
+#eliza-showcase.is-celebrating #eliza-showcase-character { animation:eliza-showcase-bounce .72s cubic-bezier(.2,.8,.2,1); }
+.eliza-nav-face { display:none !important; }
+#eliza-custom-message { margin:9px 0 0; padding:8px 0 2px; border-top:1px solid #e7dcc0; }
+#eliza-custom-message[hidden] { display:none !important; }
+.eliza-custom-label { display:block; margin-bottom:5px; font-size:14px; color:#59623d; }
+.eliza-message-row { display:flex; flex-direction:column; gap:4px; }
+#eliza-message-input { width:100%; min-width:0; border:1px solid #d8cba8; border-radius:8px; padding:8px 9px; background:#fff; color:#4b5134; font:14px Georgia,serif; }
+.eliza-message-row span { color:#77745f; font-size:12px; }
+#eliza-peek { position:fixed; z-index:10002; width:112px; display:none; flex-direction:column; align-items:center; pointer-events:none; filter:drop-shadow(0 4px 5px #3e38222a); }
+#eliza-peek.is-visible { display:flex; animation:eliza-peek-in .22s ease-out both; }
+#eliza-peek-character { width:100%; max-height:92px; object-fit:contain; }
+#eliza-peek-message { margin-top:-4px; padding:4px 9px; border:1px solid #d9c99b; border-radius:10px; background:#fffaf0; color:#4b5134; font-size:15px; white-space:nowrap; }
+.eliza-presence-logout { width:100%; margin-top:7px; padding:6px 9px; border:1px solid #c9b98c; border-radius:9px; background:#fffaf0; color:#6a5839; font:14px "Apple Garamond",Georgia,serif; cursor:pointer; }
+@keyframes eliza-arrive { from {opacity:0;transform:translate(-18px,24px) rotate(-8deg) scale(.82)} to {opacity:1;transform:translate(0,0) rotate(0) scale(1)} }
+@keyframes eliza-pop { 0%{transform:scale(.85)} 65%{transform:scale(1.04)} 100%{transform:scale(1)} }
+@keyframes eliza-showcase-arrive { from{opacity:0;transform:translate(28px,20px) scale(.88)} to{opacity:1;transform:translate(0,0) scale(1)} }
+@keyframes eliza-showcase-bounce { 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-18px) rotate(-4deg)} 65%{transform:translateY(0) rotate(3deg)} }
+@keyframes eliza-peek-in { from{opacity:0;transform:scale(.72) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
+@media(max-width:850px) { #eliza-showcase { right:1vw; bottom:13vh; width:clamp(165px,29vw,245px); } #eliza-showcase-character { max-height:32vh; } #eliza-showcase-speech { font-size:15px; padding:8px 10px; } }
+@media(max-width:650px) { #eliza-widget{left:10px;bottom:10px} #eliza-toggle{padding:9px 15px;font-size:15px} #eliza-popover{bottom:51px} #eliza-character{width:128px} .eliza-stage{min-height:116px} #eliza-speech{font-size:15px} .eliza-nav-face{width:19px;height:19px;margin-right:1px} #eliza-showcase{right:5px;bottom:14vh;width:min(42vw,175px)} #eliza-showcase-character{max-height:25vh} #eliza-showcase-speech{font-size:13px;padding:7px 8px;margin-left:3%;max-width:97%} #eliza-peek{width:88px} #eliza-peek-character{max-height:72px} }
+@media(prefers-reduced-motion:reduce) { #eliza-toggle,#eliza-popover,#eliza-character,#eliza-speech,.eliza-nav-face,#eliza-showcase,#eliza-showcase-character,#eliza-peek{animation:none!important;transition:none!important} }
+#eliza-enter-session { width:100%; margin-top:7px; border:1px solid #a7b86a; border-radius:9px; padding:8px 10px; background:#e8edce; color:#40502c; font:15px "Apple Garamond",Georgia,serif; cursor:pointer; }
+#eliza-enter-session:disabled { opacity:.48; cursor:not-allowed; }
+#eliza-remote-status { margin:5px 0 0; min-height:0; color:#657343; font-size:12px; line-height:1.25; }
+#eliza-remote-status:empty { display:none; }
+
+/* v7: pedir nombre antes de registrar presencia */
+.visitor-name-gate { position:fixed; inset:0; z-index:20000; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(48,58,35,.28); backdrop-filter:blur(4px); }
+.visitor-name-gate.is-open { display:flex; }
+.visitor-name-card { width:min(390px,100%); display:flex; flex-direction:column; gap:10px; padding:22px; border:1px solid #d9c99b; border-radius:20px; background:#fffaf0; color:#4b5134; box-shadow:0 12px 38px #303a2330; font-family:"Apple Garamond",Georgia,serif; }
+.visitor-name-card p { margin:0; text-align:center; font-size:23px; color:#40502c; }
+.visitor-name-card label { font-size:16px; line-height:1.25; }
+.visitor-name-card input { width:100%; border:1px solid #c9bd91; border-radius:10px; padding:11px 12px; background:#fff; color:#4b5134; font:17px "Apple Garamond",Georgia,serif; }
+.visitor-name-card button { border:1px solid #a7b86a; border-radius:10px; padding:10px 12px; background:#e8edce; color:#40502c; font:17px "Apple Garamond",Georgia,serif; cursor:pointer; }
+/* La expresión de Eliza vive en el escaparate; no se duplica sobre el panel. */
+#eliza-character { display:none !important; }
+.eliza-stage { display:none !important; min-height:0 !important; }
+#eliza-showcase { width:clamp(190px,18vw,285px); right:2.2vw; bottom:12vh; }
+#eliza-showcase-character { max-height:34vh; }
+@media(max-width:850px) { #eliza-showcase { width:clamp(155px,24vw,220px); } #eliza-showcase-character { max-height:27vh; } }
+@media(max-width:650px) { #eliza-showcase { width:min(39vw,155px); right:5px; bottom:14vh; } #eliza-showcase-character { max-height:22vh; } }
