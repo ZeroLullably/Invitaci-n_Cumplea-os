@@ -1,16 +1,16 @@
-# Módulo Eliza (primera versión)
+# Módulo Eliza — versión 2
 
-Esta versión añade únicamente la presencia visual de Eliza:
+Esta versión incorpora el acceso por código y el primer panel de expresiones:
 
 - Botón fijo «Eliza» en la esquina inferior izquierda.
-- Al pulsarlo, aparece desde la esquina, saluda y muestra una expresión alegre.
-- Los enlaces de navegación tienen una expresión distinta.
-- Si Eliza está abierta, su expresión cambia al pasar el cursor o enfocar cada enlace.
-- El estado abierto se conserva al navegar entre las páginas de la invitación durante la misma sesión.
+- Solicitud de código antes de mostrar los controles.
+- Código configurado actualmente: `ElizaProyect01`.
+- Acceso conservado durante la sesión del navegador (`sessionStorage`).
+- Cuatro botones: Burlarse, Saludar, Sonreír y Enojarse.
+- Cada acción muestra una Eliza pequeña con la expresión correspondiente y un mensaje breve.
+- Cada enlace de navegación tiene una expresión diferente: Inicio, Detalles, Asistencia, Extras e Ingredientes.
+- Los cambios permanecen aislados en `Eliza/eliza.js` y `Eliza/eliza.css`.
 
-## Archivos
-- `eliza.css`: estilos aislados del módulo.
-- `eliza.js`: comportamiento e integración con la navegación.
-- `assets/expressions/`: recortes de las expresiones proporcionadas.
+## Nota sobre el código
 
-Esta primera etapa no incluye todavía código de acceso, Firebase, lista de botones de travesuras ni modificaciones de películas/música. No se ha cambiado la lógica de Google Apps Script ni las hojas de cálculo.
+La validación es únicamente del lado del navegador. Como el sitio estático se publica en GitHub Pages, el código puede descubrirse inspeccionando los archivos JavaScript; sirve como acceso discreto para esta función visual, pero no como protección de información o acciones sensibles. No se conecta a Firebase ni modifica películas, canciones, Google Sheets o Apps Script.

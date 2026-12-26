@@ -1,22 +1,50 @@
 (() => {
   "use strict";
 
+  const ACCESS_CODE = "ElizaProyect01";
   const base = new URL("./", document.currentScript.src);
   const expression = name => new URL(`assets/expressions/${name}.png`, base).href;
-  const navFaces = [
-    { match: /(?:^|\/)index\.html(?:$|[?#])|^\.\/(?:$|[?#])|^inicio$/i, face: "content" },
-    { match: /detalles/i, face: "curious" },
-    { match: /asistencia|confirmar/i, face: "shy" },
-    { match: /extras/i, face: "mischievous" },
-    { match: /ingredientes/i, face: "thinking" }
-  ];
+  const navFaces = {
+    "inicio": { face: "sparkle", message: "¡Bienvenida de nuevo!" },
+    "detalles": { face: "curious", message: "¿Ya revisaste todos los detalles?" },
+    "asistencia": { face: "shy", message: "¡Qué emoción que puedas venir!" },
+    "extras": { face: "mischievous", message: "Aquí hay cosas interesantes..." },
+    "ingredientes": { face: "thinking", message: "Mmm... ¿qué prepararemos?" }
+  };
+
+  const actions = {
+    burlarse: { face: "mischievous", message: "¡JA! ¡Te vi!" },
+    saludar: { face: "sparkle", message: "¡Holiiii! ¡Qué gusto verte!" },
+    sonreir: { face: "content", message: "Jejeje. Todo está precioso." },
+    enojarse: { face: "angry", message: "¡OYE! ¡Eso no se hace!" }
+  };
 
   const widget = document.createElement("div");
   widget.id = "eliza-widget";
   widget.innerHTML = `
     <div id="eliza-popover" aria-live="polite" aria-hidden="true">
-      <img id="eliza-character" src="${expression("sparkle")}" alt="Eliza saludando con una expresión alegre">
+      <div class="eliza-stage">
+        <img id="eliza-character" src="${expression("sparkle")}" alt="Eliza saludando">
+        <img id="eliza-action-character" alt="" aria-hidden="true">
+      </div>
       <div id="eliza-speech">¡Holiii! ¿Qué vamos a hacer hoy?</div>
+      <form id="eliza-login" autocomplete="off">
+        <label for="eliza-code">Un rinconcito secreto. ¿Tienes la clave?</label>
+        <div class="eliza-login-row">
+          <input id="eliza-code" type="password" placeholder="Código de acceso" autocomplete="off" required>
+          <button type="submit">Entrar</button>
+        </div>
+        <p id="eliza-login-error" role="alert"></p>
+      </form>
+      <div id="eliza-controls" hidden>
+        <p class="eliza-panel-title">Pequeñas travesuras</p>
+        <div class="eliza-action-grid">
+          <button type="button" data-eliza-action="burlarse">Burlarse</button>
+          <button type="button" data-eliza-action="saludar">Saludar</button>
+          <button type="button" data-eliza-action="sonreir">Sonreír</button>
+          <button type="button" data-eliza-action="enojarse">Enojarse</button>
+        </div>
+      </div>
     </div>
     <button id="eliza-toggle" type="button" aria-expanded="false" aria-controls="eliza-popover">
       <span class="eliza-toggle-spark" aria-hidden="true">✧</span><span>Eliza</span>
@@ -26,18 +54,37 @@
   const toggle = widget.querySelector("#eliza-toggle");
   const popover = widget.querySelector("#eliza-popover");
   const character = widget.querySelector("#eliza-character");
+  const actionCharacter = widget.querySelector("#eliza-action-character");
   const speech = widget.querySelector("#eliza-speech");
+  const login = widget.querySelector("#eliza-login");
+  const codeInput = widget.querySelector("#eliza-code");
+  const loginError = widget.querySelector("#eliza-login-error");
+  const controls = widget.querySelector("#eliza-controls");
   let open = false;
+  let actionTimer;
 
   function setFace(face, message) {
     character.src = expression(face);
     character.alt = `Eliza: ${face}`;
-    if (message) {
-      speech.textContent = message;
-      widget.classList.remove("is-talking");
-      void speech.offsetWidth;
-      widget.classList.add("is-talking");
-    }
+    if (message) say(message);
+  }
+
+  function say(message) {
+    speech.textContent = message;
+    widget.classList.remove("is-talking");
+    void speech.offsetWidth;
+    widget.classList.add("is-talking");
+  }
+
+  function isUnlocked() {
+    try { return sessionStorage.getItem("eliza-unlocked") === "1"; }
+    catch (_) { return false; }
+  }
+
+  function showUnlockedPanel() {
+    login.hidden = true;
+    controls.hidden = false;
+    setFace("sparkle", "¡Holiii! ¡Ahora sí, vamos a hacer travesuras!");
   }
 
   function setOpen(next) {
@@ -46,16 +93,52 @@
     toggle.setAttribute("aria-expanded", String(open));
     popover.setAttribute("aria-hidden", String(!open));
     if (open) {
-      setFace("sparkle", "¡Holiii! ¿Qué vamos a hacer hoy?");
+      if (isUnlocked()) showUnlockedPanel();
+      else {
+        login.hidden = false;
+        controls.hidden = true;
+        setFace("curious", "¡Alto ahí! Primero necesito la clave secreta.");
+        window.setTimeout(() => codeInput.focus(), 220);
+      }
     }
   }
 
   toggle.addEventListener("click", () => setOpen(!open));
 
+  login.addEventListener("submit", event => {
+    event.preventDefault();
+    if (codeInput.value === ACCESS_CODE) {
+      try { sessionStorage.setItem("eliza-unlocked", "1"); } catch (_) {}
+      loginError.textContent = "";
+      codeInput.value = "";
+      showUnlockedPanel();
+    } else {
+      loginError.textContent = "Esa no es la clave. ¡Inténtalo otra vez!";
+      codeInput.select();
+      setFace("angry", "¡Mmm! Esa clave no me convence.");
+    }
+  });
+
+  function performAction(actionName) {
+    const action = actions[actionName];
+    if (!action) return;
+    say(action.message);
+    actionCharacter.src = expression(action.face);
+    actionCharacter.alt = `Eliza ${actionName}`;
+    widget.classList.remove("is-action-playing");
+    void actionCharacter.offsetWidth;
+    widget.classList.add("is-action-playing");
+    window.clearTimeout(actionTimer);
+    actionTimer = window.setTimeout(() => widget.classList.remove("is-action-playing"), 1900);
+  }
+
+  controls.querySelectorAll("[data-eliza-action]").forEach(button => {
+    button.addEventListener("click", () => performAction(button.dataset.elizaAction));
+  });
+
   document.querySelectorAll("nav a").forEach(link => {
-    const href = link.getAttribute("href") || "";
-    const label = (link.textContent || "").trim();
-    const item = navFaces.find(entry => entry.match.test(href) || entry.match.test(label));
+    const label = (link.textContent || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const item = navFaces[label];
     if (!item) return;
 
     const face = document.createElement("img");
@@ -65,12 +148,8 @@
     face.setAttribute("aria-hidden", "true");
     link.prepend(face);
 
-    link.addEventListener("mouseenter", () => {
-      if (open) setFace(item.face, "");
-    });
-    link.addEventListener("focus", () => {
-      if (open) setFace(item.face, "");
-    });
+    link.addEventListener("mouseenter", () => { if (open && isUnlocked()) setFace(item.face, item.message); });
+    link.addEventListener("focus", () => { if (open && isUnlocked()) setFace(item.face, item.message); });
     link.addEventListener("click", () => {
       if (open) {
         try { sessionStorage.setItem("eliza-open", "1"); } catch (_) {}
