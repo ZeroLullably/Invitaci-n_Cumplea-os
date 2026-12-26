@@ -100,7 +100,7 @@
           if(!confirm(`¿Eliminar “${song.title}” sugerida por ${song.name}?`))return;
           remove.disabled=true;
           try{
-            const result=await request({action:"deleteMusicSuggestion",row:song.row,name:song.name,code:"KarenProyect01"});
+            const result=await request({action:"deleteMusicSuggestion",row:song.row,name:song.name,deleteKey:"KarenProyect01"});
             if(!result||!result.ok)throw new Error(result&&result.error||"No se pudo eliminar.");
             if(typeof window.elizaPlayLocalTease==="function")window.elizaPlayLocalTease("¡Ups! Esa canción desapareció. Jijiji.");
             if(remoteConnectionActive()&&typeof window.elizaSendRemoteAction==="function")window.elizaSendRemoteAction("burlarse","¡Ups! Esa canción desapareció. Jijiji.");
@@ -124,7 +124,7 @@
       if(!data||!data.ok)throw new Error(data&&data.error||"No se pudo cargar la lista.");
       const songs=data.songs||[];
       const snapshot=JSON.stringify(songs);
-      if(snapshot!==lastMusicListSnapshot){
+      if(options.forceRender===true || snapshot!==lastMusicListSnapshot){
         lastMusicListSnapshot=snapshot;
         renderSongs(songs);
       }
@@ -135,7 +135,9 @@
 
   // Recalcula la columna de acciones al entrar o salir de la conexión remota.
   window.addEventListener("eliza:remote-mode-change",()=>{
-    if(panel&&!panel.hidden)loadList();
+    // Re-renderiza aunque las canciones no hayan cambiado: los permisos de
+    // moderación dependen de la conexión remota activa.
+    if(panel&&!panel.hidden)loadList({forceRender:true});
   });
 
   // Detecta sugerencias nuevas hechas desde la sesión visitada.
