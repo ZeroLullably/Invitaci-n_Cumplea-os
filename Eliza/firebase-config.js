@@ -7,13 +7,13 @@
  * de Firebase identifica el proyecto; las reglas de Realtime Database controlan
  * qué puede leer y escribir cada visitante.
  */
-window.ELIZA_FIREBASE_ENABLED = false;
+window.ELIZA_FIREBASE_ENABLED = true;
 window.ELIZA_FIREBASE_CONFIG = {
-  apiKey: "PEGA_AQUI_TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  databaseURL: "https://TU_PROYECTO-default-rtdb.firebaseio.com",
-  projectId: "TU_PROYECTO",
-  storageBucket: "TU_PROYECTO.firebasestorage.app",
-  messagingSenderId: "TU_MESSAGING_SENDER_ID",
-  appId: "TU_APP_ID"
+  apiKey: "AIzaSyA6WnkdIg8XyH_PelKUZmEf6Bjusf8iFVY",
+  authDomain: "cumple-b95b7.firebaseapp.com",
+  databaseURL: "https://cumple-b95b7-default-rtdb.firebaseio.com",
+  projectId: "cumple-b95b7",
+  storageBucket: "cumple-b95b7.firebasestorage.app",
+  messagingSenderId: "957041123622",
+  appId: "1:957041123622:web:b80fa52947f65c0e0421e7"
 };
