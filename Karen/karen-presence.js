@@ -72,6 +72,55 @@
     remoteMode = sessionStorage.getItem("karen-remote-session-active") === "1" && !!selectedPath;
   } catch (_) {}
   let remoteListener = null;
+  let targetReconnectTimer = null;
+  const TARGET_RECONNECT_GRACE_MS = 12000;
+
+  function clearTargetReconnectTimer() {
+    if (targetReconnectTimer) {
+      window.clearTimeout(targetReconnectTimer);
+      targetReconnectTimer = null;
+    }
+  }
+
+  function clearSelectedTarget(message) {
+    clearTargetReconnectTimer();
+    selectedPath = "";
+    selectedLabel = "";
+    remoteMode = false;
+    window.ELIZA_REMOTE_MODE = false;
+    try {
+      sessionStorage.removeItem("karen-target-session");
+      sessionStorage.removeItem("karen-target-session-label");
+      sessionStorage.removeItem("karen-target-session-name");
+      sessionStorage.removeItem("karen-target-guest-name");
+      sessionStorage.removeItem("karen-remote-session-active");
+    } catch (_) {}
+    enterButton.disabled = true;
+    enterButton.hidden = false;
+    enterButton.textContent = "Entrar a la sesión";
+    if (exitButton) exitButton.hidden = true;
+    if (customMessageBox) customMessageBox.hidden = true;
+    if (selectedEl) selectedEl.textContent = message || "La sesión elegida se desconectó. Elige otra.";
+    if (remoteStatus) remoteStatus.textContent = "El invitado se desconectó.";
+    if (remoteListener) { remoteListener.off(); remoteListener = null; }
+  }
+
+  function scheduleTargetReconnectCheck() {
+    if (!remoteMode || !selectedPath || targetReconnectTimer) return;
+    const pathAtDisconnect = selectedPath;
+    targetReconnectTimer = window.setTimeout(() => {
+      targetReconnectTimer = null;
+      if (!db || !remoteMode || selectedPath !== pathAtDisconnect) return;
+      db.ref(`eliza/presence/${pathAtDisconnect}`).once("value")
+        .then(snapshot => {
+          if (snapshot.exists()) return; // La misma pestaña volvió a registrarse.
+          leaveRemoteSession();
+          clearSelectedTarget("La sesión terminó. Elige otra para volver a conectarte.");
+        })
+        .catch(error => console.warn("No se pudo verificar la sesión remota:", error));
+    }, TARGET_RECONNECT_GRACE_MS);
+  }
+
   const actionNames = new Set(["burlarse", "saludar", "sonreir", "enojarse", "llorar", "nervios"]);
 
   window.ELIZA_REMOTE_MODE = remoteMode;
@@ -140,25 +189,17 @@
       row.append(label, button);
       listEl.appendChild(row);
     });
-    if (selectedPath && !sessions.some(item => item.path === selectedPath)) {
-      selectedPath = "";
-      selectedLabel = "";
-      remoteMode = false;
-      try {
-        sessionStorage.removeItem("karen-target-session");
-        sessionStorage.removeItem("karen-target-session-label");
-        sessionStorage.removeItem("karen-target-guest-name");
-        sessionStorage.removeItem("karen-remote-session-active");
-      } catch (_) {}
-      window.ELIZA_REMOTE_MODE = false;
-      enterButton.disabled = true;
-      enterButton.hidden = false;
-      enterButton.textContent = "Entrar a la sesión";
-      if (exitButton) exitButton.hidden = true;
-      if (customMessageBox) customMessageBox.hidden = true;
-      selectedEl.textContent = "La sesión elegida se desconectó. Elige otra.";
-      remoteStatus.textContent = "El invitado salió de la página.";
-      if (remoteListener) { remoteListener.off(); remoteListener = null; }
+    if (selectedPath) {
+      const targetIsPresent = sessions.some(item => item.path === selectedPath);
+      if (targetIsPresent) {
+        clearTargetReconnectTimer();
+      } else if (remoteMode) {
+        // Un cambio de sección provoca una reconexión breve de Firebase.
+        // Esperamos antes de considerar que el invitado abandonó la sesión.
+        scheduleTargetReconnectCheck();
+      } else {
+        clearSelectedTarget("La sesión elegida ya no está disponible. Elige otra.");
+      }
     }
   }
 
@@ -304,7 +345,8 @@
         chatList.replaceChildren();
         const messages = [];
         snapshot.forEach(child => messages.push({ id: child.key, ...(child.val() || {}) }));
-        messages.slice(-60).forEach(item => {
+        chatList.hidden = messages.length === 0;
+        messages.forEach(item => {
           const entry = document.createElement("article");
           entry.className = "eliza-chat-message";
           const author = document.createElement("strong");
@@ -314,18 +356,13 @@
           entry.append(author, body);
           chatList.appendChild(entry);
         });
-        if (!messages.length) {
-          const empty = document.createElement("p");
-          empty.className = "eliza-chat-empty";
-          empty.textContent = "Todavía no hay mensajes. ¡Sé la primera persona en escribir!";
-          chatList.appendChild(empty);
-        }
         chatList.scrollTop = chatList.scrollHeight;
       }
       window.elizaLoadChat = () => {
         if (!chatStarted) {
           chatStarted = true;
-          chatRef.limitToLast(60).on("value", renderChat, error => {
+          // Escuchar el historial completo: los visitantes pueden enviar tantos mensajes como quieran.
+          chatRef.on("value", renderChat, error => {
             if (chatStatus) chatStatus.textContent = "No se pudieron cargar los mensajes. Revisa las reglas de Firebase.";
             console.error("Karen chat read:", error);
           });
@@ -413,6 +450,7 @@
         if (remoteMode && selectedPath) {
           const targetExists = snapshot.hasChild(selectedPath);
           if (targetExists) {
+            clearTargetReconnectTimer();
             window.ELIZA_REMOTE_MODE = true;
             enterButton.hidden = true;
             if (exitButton) exitButton.hidden = false;
@@ -420,8 +458,7 @@
             selectedEl.textContent = `Conectada a: ${selectedLabel || "la sesión elegida"}.`;
             remoteStatus.textContent = `Karen sigue dentro de: ${selectedLabel || "esta sesión"}.`;
           } else {
-            leaveRemoteSession();
-            selectedEl.textContent = "La sesión elegida se desconectó. Elige otra.";
+            scheduleTargetReconnectCheck();
           }
         }
       }, error => {

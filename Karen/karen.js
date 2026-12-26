@@ -46,7 +46,6 @@
       </form>
       <section id="eliza-chat" hidden aria-label="Mensajes para Karen">
         <p class="eliza-panel-title">Un mensajito para Karen</p>
-        <div id="eliza-chat-list" class="eliza-chat-list" aria-live="polite"><p class="eliza-chat-empty">Todavía no hay mensajes. ¡Sé la primera persona en escribir!</p></div>
         <form id="eliza-chat-form" class="eliza-chat-form">
           <textarea id="eliza-chat-input" maxlength="500" rows="3" placeholder="Escribe lo que quieras decirle a Karen…" required></textarea>
           <button type="submit">Enviar mensaje</button>
@@ -85,6 +84,7 @@
     <div id="eliza-showcase" aria-live="polite" aria-atomic="true">
       <img id="eliza-showcase-character" src="${expression("welcome")}" alt="Karen saluda al entrar">
       <div id="eliza-showcase-speech">¡Holiii! ¡Qué gusto verte por aquí!</div>
+      <div id="eliza-chat-list" class="eliza-chat-display" aria-live="polite" aria-label="Mensajes enviados a Karen" hidden></div>
     </div>
     <div id="eliza-peek" aria-hidden="true">
       <img id="eliza-peek-character" src="${expression("curious")}" alt="">
