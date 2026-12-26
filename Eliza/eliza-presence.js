@@ -5,6 +5,9 @@
   const countEl = document.getElementById("eliza-online-count");
   const selectedEl = document.getElementById("eliza-presence-selected");
   const enterButton = document.getElementById("eliza-enter-session");
+  const exitButton = document.getElementById("eliza-exit-session");
+  const customMessageInput = document.getElementById("eliza-message-input");
+  const customMessageBox = document.getElementById("eliza-custom-message");
   const remoteStatus = document.getElementById("eliza-remote-status");
   if (!statusEl || !listEl || !countEl || !selectedEl || !enterButton) return;
 
@@ -71,6 +74,7 @@
   }
 
   function selectSession(path, label) {
+    if (remoteMode) leaveRemoteSession();
     selectedPath = path;
     selectedLabel = label;
     window.ELIZA_TARGET_SESSION_PATH = path;
@@ -122,14 +126,17 @@
       remoteMode = false;
       window.ELIZA_REMOTE_MODE = false;
       enterButton.disabled = true;
+      enterButton.hidden = false;
       enterButton.textContent = "Entrar a la sesión";
+      if (exitButton) exitButton.hidden = true;
+      if (customMessageBox) customMessageBox.hidden = true;
       selectedEl.textContent = "La sesión elegida se desconectó. Elige otra.";
       remoteStatus.textContent = "El invitado salió de la página.";
       if (remoteListener) { remoteListener.off(); remoteListener = null; }
     }
   }
 
-  function sendRemote(action) {
+  function sendRemote(action, message = "") {
     if (!remoteMode || !selectedPath || !actionNames.has(action)) return false;
     const parts = selectedPath.split("/");
     if (parts.length !== 2) return false;
@@ -137,6 +144,7 @@
     const eventsRef = db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`);
     eventsRef.push({
       action,
+      message: String(message || "").slice(0, 100),
       sender: "Eliza",
       createdAt: firebase.database.ServerValue.TIMESTAMP
     }).then(() => {
@@ -148,6 +156,20 @@
     return true;
   }
   window.elizaSendRemoteAction = sendRemote;
+
+  function leaveRemoteSession() {
+    remoteMode = false;
+    window.ELIZA_REMOTE_MODE = false;
+    if (customMessageBox) customMessageBox.hidden = true;
+    if (exitButton) exitButton.hidden = true;
+    enterButton.hidden = false;
+    enterButton.disabled = !selectedPath;
+    enterButton.textContent = "Entrar a la sesión";
+    remoteStatus.textContent = "Has salido de la sesión de Eliza.";
+    if (typeof window.elizaSay === "function") window.elizaSay("¡Me voy por ahora! Puedes elegir otra sesión.");
+  }
+
+  if (exitButton) exitButton.addEventListener("click", leaveRemoteSession);
 
   enterButton.addEventListener("click", () => {
     if (!selectedPath) return;
@@ -162,7 +184,9 @@
     }).then(() => {
       remoteMode = true;
       window.ELIZA_REMOTE_MODE = true;
-      enterButton.textContent = "Dentro de esta sesión";
+      enterButton.hidden = true;
+      if (exitButton) exitButton.hidden = false;
+      if (customMessageBox) customMessageBox.hidden = false;
       remoteStatus.textContent = `Eliza está visitando: ${selectedLabel}.`;
       if (typeof window.elizaSay === "function") window.elizaSay("¡Ya me colé! Ahora puedo hacer travesuras aquí.");
     }).catch(error => {
@@ -210,7 +234,7 @@
         const createdAt = Number(event.createdAt || 0);
         if (createdAt && createdAt < listenerStartedAt - 15000) return;
         if (event.action === "enter") dispatchRemote("enter");
-        else if (actionNames.has(event.action)) dispatchRemote(event.action);
+        else if (actionNames.has(event.action)) dispatchRemote(event.action, event.message || "");
         // El historial se limpia después de reproducir para no repetir reacciones al recargar.
         snapshot.ref.remove().catch(error => console.warn("No se pudo limpiar la reacción:", error));
       }, error => console.error("Eliza incoming reactions:", error));

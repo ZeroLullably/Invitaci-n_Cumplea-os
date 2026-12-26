@@ -43,12 +43,20 @@
           <button type="button" data-eliza-action="sonreir">Sonreír</button>
           <button type="button" data-eliza-action="enojarse">Enojarse</button>
         </div>
+        <div id="eliza-custom-message" hidden>
+          <label for="eliza-message-input" class="eliza-custom-label">Mensaje para tu invitado</label>
+          <div class="eliza-message-row">
+            <input id="eliza-message-input" type="text" maxlength="100" placeholder="Escribe algo travieso…">
+            <span>Elige una reacción para enviarlo.</span>
+          </div>
+        </div>
         <div id="eliza-presence">
           <p class="eliza-presence-heading"><strong>Invitados conectados</strong><span id="eliza-online-count">—</span></p>
           <p id="eliza-presence-status">Preparando la conexión…</p>
           <div id="eliza-presence-list" class="eliza-presence-list"></div>
           <p id="eliza-presence-selected">Todavía no has elegido una sesión.</p>
           <button id="eliza-enter-session" type="button" disabled>Entrar a la sesión</button>
+          <button id="eliza-exit-session" class="eliza-presence-logout" type="button" hidden>Salir de la sesión de Eliza</button>
           <p id="eliza-remote-status" aria-live="polite"></p>
         </div>
       </div>
@@ -80,7 +88,10 @@
   const codeInput = widget.querySelector("#eliza-code");
   const loginError = widget.querySelector("#eliza-login-error");
   const controls = widget.querySelector("#eliza-controls");
+  const customMessageBox = widget.querySelector("#eliza-custom-message");
+  const customMessageInput = widget.querySelector("#eliza-message-input");
   let open = false;
+  let showcaseTimer;
   let actionTimer;
 
   function setFace(face, message) {
@@ -101,6 +112,19 @@
     showcase.classList.remove("is-speaking");
     void showcase.offsetWidth;
     showcase.classList.add("is-speaking");
+  }
+
+  function showShowcase(face, message, duration = 3200) {
+    showcaseCharacter.src = expression(face);
+    showcaseCharacter.alt = `Eliza: ${face}`;
+    showcaseSpeech.textContent = message;
+    showcase.classList.remove("is-visible", "is-celebrating", "is-speaking");
+    void showcase.offsetWidth;
+    showcase.classList.add("is-visible", "is-celebrating", "is-speaking");
+    window.clearTimeout(showcaseTimer);
+    showcaseTimer = window.setTimeout(() => {
+      showcase.classList.remove("is-visible", "is-celebrating", "is-speaking");
+    }, duration);
   }
 
   function showPeek(target, placement, face, message) {
@@ -186,9 +210,7 @@
     const action = actions[actionName];
     if (!action) return;
     setFace(action.face, customMessage || action.message);
-    showcase.classList.remove("is-celebrating");
-    void showcase.offsetWidth;
-    showcase.classList.add("is-celebrating");
+    showShowcase(action.face, customMessage || action.message, 3200);
     window.clearTimeout(actionTimer);
     actionTimer = window.setTimeout(() => showcase.classList.remove("is-celebrating"), 2700);
   }
@@ -196,14 +218,17 @@
   controls.querySelectorAll("[data-eliza-action]").forEach(button => {
     button.addEventListener("click", () => {
       const actionName = button.dataset.elizaAction;
+      const customMessage = customMessageInput ? customMessageInput.value.trim() : "";
       if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteAction === "function") {
-        const sent = window.elizaSendRemoteAction(actionName);
+        const sent = window.elizaSendRemoteAction(actionName, customMessage);
         if (sent) {
           say(`Jejeje... ¡${actionName === "burlarse" ? "a molestar" : "allá voy"}!`);
+          if (customMessageInput) customMessageInput.value = "";
           return;
         }
       }
-      performAction(actionName);
+      performAction(actionName, customMessage || undefined);
+      if (customMessageInput) customMessageInput.value = "";
     });
   });
 
@@ -222,15 +247,10 @@
     const label = (link.textContent || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const item = navFaces[label];
     if (!item) return;
-    const face = document.createElement("img");
-    face.className = "eliza-nav-face";
-    face.src = expression(item.face);
-    face.alt = "";
-    face.setAttribute("aria-hidden", "true");
-    link.prepend(face);
-    link.addEventListener("mouseenter", () => setFace(item.face, item.message));
-    link.addEventListener("focus", () => setFace(item.face, item.message));
+    link.addEventListener("mouseenter", () => showShowcase(item.face, item.message, 3200));
+    link.addEventListener("focus", () => showShowcase(item.face, item.message, 3200));
     link.addEventListener("click", () => {
+      showShowcase(item.face, item.message, 3200);
       if (open && isUnlocked()) {
         try { sessionStorage.setItem("eliza-open", "1"); } catch (_) {}
       }
@@ -244,8 +264,7 @@
   // Eliza da la bienvenida al cargar cada página, sin necesitar abrir su panel.
   window.setTimeout(() => {
     setFace("sparkle", "¡Holiii! ¡Qué gusto verte por aquí!");
-    showcase.classList.add("is-celebrating");
-    window.setTimeout(() => showcase.classList.remove("is-celebrating"), 2700);
+    showShowcase("sparkle", "¡Holiii! ¡Qué gusto verte por aquí!", 3600);
   }, 350);
 
   try {
