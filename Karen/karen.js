@@ -7,7 +7,7 @@
   const navFaces = {
     "inicio": { face: "welcome", message: "¡Bienvenida!" },
     "detalles": { face: "details", message: "¿Ya revisaste todos los detalles?" },
-    "asistencia": { face: "welcome", message: "¡Qué emoción que puedas venir!" },
+    "asistencia": { face: "sparkle", message: "¡Qué emoción que puedas venir!" },
     "extras": { face: "extras", message: "Aquí hay cosas interesantes..." },
     "ingredientes": { face: "ingredients", message: "Mmm... ¿qué prepararemos?" }
   };
@@ -16,7 +16,9 @@
     burlarse: { face: "tease", message: "¡JA! ¡Te vi!" },
     saludar: { face: "greet", message: "¡Holiiii! ¡Qué gusto verte!" },
     sonreir: { face: "content", message: "Jejeje. Todo está precioso." },
-    enojarse: { face: "angry", message: "¡OYE! ¡Eso no se hace!" }
+    enojarse: { face: "angry", message: "¡OYE! ¡Eso no se hace!" },
+    llorar: { face: "crying", message: "Buaaa... ¡necesito un abrazo!" },
+    nervios: { face: "embarrassed", message: "E-esto... ¿qué está pasando?" }
   };
 
   const widget = document.createElement("div");
@@ -40,6 +42,8 @@
           <button type="button" data-eliza-action="saludar">Saludar</button>
           <button type="button" data-eliza-action="sonreir">Sonreír</button>
           <button type="button" data-eliza-action="enojarse">Enojarse</button>
+          <button type="button" data-eliza-action="llorar">Llorar</button>
+          <button type="button" data-eliza-action="nervios">Nervios</button>
         </div>
         <div id="eliza-custom-message" hidden>
           <label for="eliza-message-input" class="eliza-custom-label">Mensaje para tu invitado</label>
