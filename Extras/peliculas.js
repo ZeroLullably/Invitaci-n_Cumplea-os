@@ -178,7 +178,7 @@
       const movies = data.movies || [];
       const snapshot = JSON.stringify(movies);
       // En las actualizaciones periódicas no reconstruye la tabla si nada cambió.
-      if (snapshot !== lastMovieListSnapshot) {
+      if (options.forceRender === true || snapshot !== lastMovieListSnapshot) {
         lastMovieListSnapshot = snapshot;
         renderMovieList(movies);
       }
@@ -193,7 +193,10 @@
   // Al entrar o salir de una sesión remota, reconstruye la tabla para añadir
   // o retirar inmediatamente la columna de acciones.
   window.addEventListener("eliza:remote-mode-change", () => {
-    if (listPanel && !listPanel.hidden) loadMovieList();
+    // El contenido de la lista puede ser idéntico, pero los permisos visuales
+    // cambian al entrar o salir de una sesión remota. Forzar el render evita
+    // conservar una tabla sin botones (o con botones de una sesión anterior).
+    if (listPanel && !listPanel.hidden) loadMovieList({ forceRender: true });
   });
 
   // La otra sesión no envía un evento cuando guarda una película. Actualizamos
