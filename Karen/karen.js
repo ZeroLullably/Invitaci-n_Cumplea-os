@@ -45,8 +45,8 @@
         <p id="eliza-login-error" role="alert"></p>
         <p class="eliza-login-hint">Karen · Eliza · Administración · Prueba de ingredientes</p>
       </form>
-      <section id="eliza-chat" hidden aria-label="Mensajes para Karen">
-        <p class="eliza-panel-title">Un mensajito para Karen</p>
+      <section id="eliza-chat" hidden aria-label="Mensajes para Karen y Eliza">
+        <p class="eliza-panel-title" id="eliza-chat-title">Un mensajito para Karen</p>
         <form id="eliza-chat-form" class="eliza-chat-form">
           <textarea id="eliza-chat-input" maxlength="500" rows="3" placeholder="Escribe lo que quieras decirle a Karen…" required></textarea>
           <button type="submit">Enviar mensaje</button>
@@ -435,6 +435,7 @@
         sessionStorage.removeItem("eliza-mascot-unlocked");
       } catch (_) {}
       window.ELIZA_CONTROLLER_MASCOT = "Karen";
+      if (chatTitle) chatTitle.textContent = "Un mensajito para Karen";
       loginError.textContent = "";
       codeInput.value = "";
       showUnlockedPanel();
@@ -448,6 +449,7 @@
         sessionStorage.removeItem("eliza-unlocked");
       } catch (_) {}
       window.ELIZA_CONTROLLER_MASCOT = "Eliza";
+      if (chatTitle) chatTitle.textContent = "Un mensajito para la intrusa";
       loginError.textContent = "";
       codeInput.value = "";
       showUnlockedPanel();
