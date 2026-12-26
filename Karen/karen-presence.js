@@ -361,13 +361,16 @@
       window.elizaLoadChat = () => {
         if (!chatStarted) {
           chatStarted = true;
-          // Escuchar el historial completo: los visitantes pueden enviar tantos mensajes como quieran.
+          // Escuchar el historial desde que carga la página, no solo al abrir el formulario.
+          // Así tanto KarenProyect01 como el invitado ven los mensajes en tiempo real.
           chatRef.on("value", renderChat, error => {
             if (chatStatus) chatStatus.textContent = "No se pudieron cargar los mensajes. Revisa las reglas de Firebase.";
             console.error("Karen chat read:", error);
           });
         }
       };
+      // Iniciar la conversación automáticamente en todas las secciones y navegadores.
+      window.elizaLoadChat();
       if (chatForm && chatInput) chatForm.addEventListener("submit", event => {
         event.preventDefault();
         const message = String(chatInput.value || "").trim();

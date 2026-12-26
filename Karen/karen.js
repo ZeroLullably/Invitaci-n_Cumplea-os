@@ -84,8 +84,8 @@
     <div id="eliza-showcase" aria-live="polite" aria-atomic="true">
       <img id="eliza-showcase-character" src="${expression("welcome")}" alt="Karen saluda al entrar">
       <div id="eliza-showcase-speech">¡Holiii! ¡Qué gusto verte por aquí!</div>
-      <div id="eliza-chat-list" class="eliza-chat-display" aria-live="polite" aria-label="Mensajes enviados a Karen" hidden></div>
     </div>
+    <div id="eliza-chat-list" class="eliza-chat-display" aria-live="polite" aria-label="Mensajes enviados a Karen" hidden></div>
     <div id="eliza-peek" aria-hidden="true">
       <img id="eliza-peek-character" src="${expression("curious")}" alt="">
       <span id="eliza-peek-message"></span>

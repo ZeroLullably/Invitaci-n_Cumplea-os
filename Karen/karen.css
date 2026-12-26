@@ -96,8 +96,8 @@ nav a:hover .eliza-nav-face,nav a:focus-visible .eliza-nav-face { transform:rota
 #eliza-chat-form button:disabled { opacity:.6; cursor:wait; }
 
 
-/* Mensajes enviados: aparecen junto a Karen, fuera del formulario. */
-#eliza-showcase #eliza-chat-list.eliza-chat-display {
+/* Historial persistente: independiente de las animaciones/reacciones de Karen. */
+#eliza-chat-list.eliza-chat-display {
   position: fixed;
   right: 2.2vw;
   bottom: 2vh;
@@ -114,29 +114,29 @@ nav a:hover .eliza-nav-face,nav a:focus-visible .eliza-nav-face { transform:rota
   color: #4b5134;
   box-shadow: 0 4px 12px #3d4b2520;
   pointer-events: auto;
-  z-index: 10001;
+  z-index: 10002;
 }
-#eliza-showcase #eliza-chat-list[hidden] { display: none !important; }
-#eliza-showcase .eliza-chat-message {
+#eliza-chat-list[hidden] { display: none !important; }
+#eliza-chat-list .eliza-chat-message {
   padding: 7px 9px;
   border: 1px solid #e7dcc0;
   border-radius: 10px;
   background: #fffdf7;
   overflow-wrap: anywhere;
 }
-#eliza-showcase .eliza-chat-message strong {
+#eliza-chat-list .eliza-chat-message strong {
   display: block;
   color: #657343;
   font-size: 13px;
 }
-#eliza-showcase .eliza-chat-message p {
+#eliza-chat-list .eliza-chat-message p {
   margin: 3px 0 0;
   font-size: 14px;
   line-height: 1.25;
   white-space: pre-wrap;
 }
 @media(max-width:850px) {
-  #eliza-showcase #eliza-chat-list.eliza-chat-display {
+  #eliza-chat-list.eliza-chat-display {
     right: 1vw;
     bottom: 1vh;
     width: min(290px, 39vw);
@@ -144,7 +144,7 @@ nav a:hover .eliza-nav-face,nav a:focus-visible .eliza-nav-face { transform:rota
   }
 }
 @media(max-width:650px) {
-  #eliza-showcase #eliza-chat-list.eliza-chat-display {
+  #eliza-chat-list.eliza-chat-display {
     right: 5px;
     bottom: 1vh;
     width: min(230px, 55vw);
