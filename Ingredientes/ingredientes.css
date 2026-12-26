@@ -197,3 +197,6 @@
     max-width: min(100%, 450px);
   }
 }
+
+.preview-session-logout { display:block; margin:14px auto 0; padding:9px 16px; border:1px solid #b7a978; border-radius:999px; background:#fffaf0; color:#5c603c; font:16px "Apple Garamond",Georgia,serif; cursor:pointer; }
+.preview-session-logout[hidden] { display:none !important; }
