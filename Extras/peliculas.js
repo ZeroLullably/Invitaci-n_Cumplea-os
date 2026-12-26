@@ -40,6 +40,7 @@
   let currentLimit = 2;
   let requestId = 0;
   let movieListLoading = false;
+  let lastMovieListSnapshot = "";
   const limitMessage = () => `Upsy! Solo ${currentLimit} películas máximo por persona. Si quieres hacer una modificación o aclaración, contacta a la cumpleañera.`;
 
   function setStatus(message, error = false) {
@@ -143,16 +144,24 @@
     listContent.appendChild(table);
   }
 
-  async function loadMovieList() {
+  async function loadMovieList(options = {}) {
     if (!listContent || movieListLoading) return;
+    const silent = options.silent === true;
     movieListLoading = true;
-    listContent.textContent = "Cargando películas sugeridas…";
+    if (!silent && !lastMovieListSnapshot) listContent.textContent = "Cargando películas sugeridas…";
     try {
       const data = await request({ action: "publicMovieList" });
       if (!data || !data.ok) throw new Error(data && data.error || "No se pudo cargar la lista.");
-      renderMovieList(data.movies || []);
+      const movies = data.movies || [];
+      const snapshot = JSON.stringify(movies);
+      // En las actualizaciones periódicas no reconstruye la tabla si nada cambió.
+      if (snapshot !== lastMovieListSnapshot) {
+        lastMovieListSnapshot = snapshot;
+        renderMovieList(movies);
+      }
     } catch (e) {
-      listContent.textContent = e.message || "No se pudo cargar la lista de películas.";
+      // Una actualización silenciosa no debe borrar una lista que ya se mostró.
+      if (!silent) listContent.textContent = e.message || "No se pudo cargar la lista de películas.";
     } finally {
       movieListLoading = false;
     }
@@ -167,7 +176,7 @@
   // La otra sesión no envía un evento cuando guarda una película. Actualizamos
   // la lista periódicamente mientras Karen está conectada y el panel está abierto.
   window.setInterval(() => {
-    if (listPanel && !listPanel.hidden && remoteConnectionActive()) loadMovieList();
+    if (listPanel && !listPanel.hidden && remoteConnectionActive()) loadMovieList({ silent: true });
   }, 5000);
 
   if (listToggle && listPanel) {

@@ -30,6 +30,7 @@
 
   let limit = 3, saved = 0, requestNo = 0;
   let musicListLoading = false;
+  let lastMusicListSnapshot = "";
 
   function say(message, error=false) {
     status.textContent = message;
@@ -82,16 +83,23 @@
     });
     table.appendChild(body);content.appendChild(table);
   }
-  async function loadList(){
+  async function loadList(options = {}){
     if(musicListLoading)return;
+    const silent=options.silent===true;
     musicListLoading=true;
-    content.textContent="Cargando canciones…";
+    if(!silent&&!lastMusicListSnapshot)content.textContent="Cargando canciones…";
     try{
       const data=await request({action:"publicMusicList"});
-      if(!data.ok)throw new Error(data.error||"No se pudo cargar la lista.");
-      renderSongs(data.songs||[]);
-    }catch(e){content.textContent=e.message;}
-    finally{musicListLoading=false;}
+      if(!data||!data.ok)throw new Error(data&&data.error||"No se pudo cargar la lista.");
+      const songs=data.songs||[];
+      const snapshot=JSON.stringify(songs);
+      if(snapshot!==lastMusicListSnapshot){
+        lastMusicListSnapshot=snapshot;
+        renderSongs(songs);
+      }
+    }catch(e){
+      if(!silent)content.textContent=e.message||"No se pudo cargar la lista de canciones.";
+    }finally{musicListLoading=false;}
   }
 
   // Recalcula la columna de acciones al entrar o salir de la conexión remota.
@@ -101,7 +109,7 @@
 
   // Detecta sugerencias nuevas hechas desde la sesión visitada.
   window.setInterval(()=>{
-    if(panel&&!panel.hidden&&remoteConnectionActive())loadList();
+    if(panel&&!panel.hidden&&remoteConnectionActive())loadList({silent:true});
   },5000);
   toggle.addEventListener("click",async()=>{
     const opening=panel.hidden;panel.hidden=!opening;toggle.setAttribute("aria-expanded",String(opening));
