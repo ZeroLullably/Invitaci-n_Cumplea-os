@@ -227,3 +227,37 @@ nav a:hover .eliza-nav-face,nav a:focus-visible .eliza-nav-face { transform:rota
   #eliza-mascot-reaction-image { max-height:96px; }
   #eliza-mascot-reaction-message { font-size:12px; padding:4px 6px; }
 }
+
+
+/* v35.1: Eliza aparece más grande en la esquina superior derecha. */
+#eliza-mascot-reaction {
+  left: auto;
+  right: 18px;
+  top: 16px;
+  bottom: auto;
+  width: clamp(190px, 22vw, 330px);
+}
+#eliza-mascot-reaction-image {
+  max-height: 40vh;
+}
+#eliza-mascot-reaction.is-peeking {
+  width: 116px;
+}
+@media (max-width: 850px) {
+  #eliza-mascot-reaction {
+    right: 12px;
+    top: 12px;
+    width: clamp(155px, 27vw, 230px);
+  }
+  #eliza-mascot-reaction-image { max-height: 32vh; }
+}
+@media (max-width: 650px) {
+  #eliza-mascot-reaction {
+    right: 8px;
+    left: auto;
+    top: 8px;
+    width: min(38vw, 150px);
+  }
+  #eliza-mascot-reaction-image { max-height: 25vh; }
+  #eliza-mascot-reaction-message { font-size: 12px; padding: 4px 6px; }
+}

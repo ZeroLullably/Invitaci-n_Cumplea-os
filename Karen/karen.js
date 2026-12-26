@@ -310,9 +310,9 @@
       elizaReaction.style.bottom = "auto";
       elizaReaction.classList.add("is-peeking");
     } else {
-      elizaReaction.style.left = "16px";
+      elizaReaction.style.left = "auto";
       elizaReaction.style.top = "16px";
-      elizaReaction.style.right = "auto";
+      elizaReaction.style.right = "16px";
       elizaReaction.style.bottom = "auto";
     }
     void elizaReaction.offsetWidth;
@@ -507,7 +507,10 @@
   controls.querySelectorAll("[data-eliza-face]").forEach(button => {
     button.addEventListener("click", () => {
       const file = button.dataset.elizaFace;
-      performElizaAction(file, button.dataset.elizaLabel || "Reacción");
+      const label = button.dataset.elizaLabel || "Reacción";
+      const customMessage = customMessageInput ? customMessageInput.value.trim() : "";
+      performElizaAction(file, label, customMessage);
+      if (customMessageInput) customMessageInput.value = "";
     });
   });
   const flagChoice = widget.querySelector("#eliza-flag-choice");
@@ -516,7 +519,13 @@
     flagSend.addEventListener("click", () => {
       const file = flagChoice.value;
       const label = flagChoice.options[flagChoice.selectedIndex].textContent;
-      performElizaAction(file, `Banderita: ${label}`, `¡Mira esta banderita: ${label}!`);
+      const customMessage = customMessageInput ? customMessageInput.value.trim() : "";
+      performElizaAction(
+        file,
+        `Banderita: ${label}`,
+        customMessage || `¡Mira esta banderita: ${label}!`
+      );
+      if (customMessageInput) customMessageInput.value = "";
     });
   }
 
