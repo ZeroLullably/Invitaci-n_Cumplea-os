@@ -113,3 +113,7 @@
 @media (max-width:650px) {
   .admin-page-main { padding: 18px 12px 30px; border-radius: 16px; }
 }
+
+.admin-workspace-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.admin-workspace-heading h3 { margin-top:0; }
+#admin-logout { flex:none; }
