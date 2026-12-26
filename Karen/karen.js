@@ -2,6 +2,8 @@
   "use strict";
 
   const ACCESS_CODE = "KarenProyect01";
+  const ADMIN_CODE = "Eli0102";
+  const PREVIEW_CODE = "Prueba348";
   const base = new URL("./", document.currentScript.src);
   const expression = name => new URL(`assets/expressions/${name}.png`, base).href;
   const navFaces = {
@@ -28,12 +30,13 @@
       <div class="eliza-stage" aria-hidden="true"></div>
       <div id="eliza-speech">¡Holiii! ¿Qué vamos a hacer hoy?</div>
       <form id="eliza-login" autocomplete="off">
-        <label for="eliza-code">Un rinconcito secreto. ¿Tienes la clave?</label>
+        <label for="eliza-code">Acceso privado. ¿Qué código tienes?</label>
         <div class="eliza-login-row">
           <input id="eliza-code" type="password" placeholder="Código de acceso" autocomplete="off" required>
           <button type="submit">Entrar</button>
         </div>
         <p id="eliza-login-error" role="alert"></p>
+        <p class="eliza-login-hint">Karen · Administración · Prueba de ingredientes</p>
       </form>
       <div id="eliza-controls" hidden>
         <p class="eliza-panel-title">Pequeñas travesuras</p>
@@ -272,16 +275,41 @@
 
   login.addEventListener("submit", event => {
     event.preventDefault();
-    if (codeInput.value === ACCESS_CODE) {
+    const enteredCode = String(codeInput.value || "").trim();
+
+    if (enteredCode === ACCESS_CODE) {
       try { sessionStorage.setItem("eliza-unlocked", "1"); } catch (_) {}
       loginError.textContent = "";
       codeInput.value = "";
       showUnlockedPanel();
-    } else {
-      loginError.textContent = "Esa no es la clave. ¡Inténtalo otra vez!";
-      codeInput.select();
-      setFace("angry", "¡Mmm! Esa clave no me convence.");
+      return;
     }
+
+    if (enteredCode === ADMIN_CODE) {
+      try {
+        localStorage.setItem("karenAdminSession", "1");
+        localStorage.removeItem("karenTemporaryAssignmentPreview");
+      } catch (_) {}
+      loginError.textContent = "Abriendo el panel de administración…";
+      codeInput.value = "";
+      window.location.assign(new URL("../Admin/", base).href);
+      return;
+    }
+
+    if (enteredCode === PREVIEW_CODE) {
+      try {
+        localStorage.setItem("karenTemporaryAssignmentPreview", "1");
+        localStorage.removeItem("karenAdminSession");
+      } catch (_) {}
+      loginError.textContent = "Abriendo la prueba de ingredientes…";
+      codeInput.value = "";
+      window.location.assign(new URL("../Ingredientes/", base).href);
+      return;
+    }
+
+    loginError.textContent = "Ese código no es válido. Inténtalo otra vez.";
+    codeInput.select();
+    setFace("angry", "¡Mmm! Ese código no me convence.");
   });
 
   function performAction(actionName, customMessage) {
