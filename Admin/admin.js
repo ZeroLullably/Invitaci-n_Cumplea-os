@@ -13,7 +13,7 @@ $('admin-preview-name').addEventListener('change',async()=>{const grid=$('admin-
 $('admin-preview-toggle').addEventListener('click',()=>{const p=$('admin-preview'),open=p.hidden;p.hidden=!open;$('admin-preview-toggle').textContent=open?'Ocultar prueba individual':'Probar consulta individual de tarjetas';$('admin-preview-toggle').setAttribute('aria-expanded',String(open));if(open)renderAssignmentPreview()});
 function saveLocal(){const data={guests:$('admin-guests').value,allergies:$('admin-allergies').value,recipes:$('admin-recipes').value,decor:$('admin-decor').value,assignments};localStorage.setItem('karenPartyIngredients2027',JSON.stringify(data));}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem('karenPartyIngredients2027')||'null');if(!d)return;$('admin-guests').value=d.guests||'';$('admin-allergies').value=d.allergies||'';$('admin-recipes').value=d.recipes||'';$('admin-decor').value=d.decor||'';assignments=Array.isArray(d.assignments)?d.assignments:[];renderRows()}catch(e){}}
-$('admin-open').addEventListener('click',()=>$('admin-login').hidden=!$('admin-login').hidden);
+
 function openAdminWorkspace(){
   $('admin-login').hidden=true;
   $('admin-workspace').hidden=false;
@@ -39,13 +39,16 @@ function unlockAccess(){
 }
 $('admin-unlock').addEventListener('click',unlockAccess);
 $('admin-pin').addEventListener('keydown',e=>{if(e.key==='Enter')unlockAccess()});
+$('admin-enter-preview').addEventListener('click',()=>{
+  localStorage.setItem('karenTemporaryAssignmentPreview','1');
+  window.location.assign('../Ingredientes/');
+});
 $('admin-logout').addEventListener('click',()=>{
   localStorage.removeItem('karenAdminSession');
-  $('admin-workspace').hidden=true;
-  $('admin-login').hidden=false;
-  $('admin-pin').value='';
-  $('sheets-key').value='';
-  $('admin-error').textContent='Sesión cerrada.';
+  localStorage.removeItem('karenTemporaryAssignmentPreview');
+  sessionStorage.removeItem('eliza-unlocked');
+  sessionStorage.removeItem('karen-remote-session-active');
+  window.location.assign('../');
 });
 if(localStorage.getItem('karenAdminSession')==='1') openAdminWorkspace();
 $('admin-sync').addEventListener('click',async()=>{const key=$('sheets-key').value.trim();if(!key){$('sync-status').textContent='Introduce tu clave privada de conexión.';return}$('sync-status').textContent='Consultando respuestas de Google Forms…';try{const data=await jsonp({action:'guests',key},'karenGuestsCallback');if(!data||!data.ok)throw new Error(data?.error||'Respuesta no válida');const guests=data.guests||[];$('admin-guests').value=guests.map(g=>g.name).join('\n');$('admin-allergies').value=guests.map(g=>g.allergy||'Sin respuesta').join('\n');const previous=assignments;assignments=guests.map(g=>{const old=previous.find(a=>a.name===g.name);return old?{...old,allergy:g.allergy||'Sin respuesta'}:{name:g.name,allergy:g.allergy||'Sin respuesta',ingredient1:'',ingredient2:''}});renderRows();saveLocal();$('sync-status').textContent=guests.length+' persona(s) confirmada(s) importada(s). El sorteo anterior se conservó para los nombres coincidentes.'}catch(e){$('sync-status').textContent='No se pudo leer la hoja: '+e.message}});

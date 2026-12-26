@@ -31,7 +31,11 @@
     <div id="eliza-popover" aria-live="polite" aria-hidden="true">
       <div class="eliza-stage" aria-hidden="true"></div>
       <div id="eliza-speech">¡Holiii! ¿Qué vamos a hacer hoy?</div>
-      <form id="eliza-login" autocomplete="off">
+      <div id="eliza-menu" class="eliza-menu">
+        <button type="button" id="eliza-codes-open">Códigos</button>
+        <button type="button" id="eliza-messages-open">Hablar con Karen</button>
+      </div>
+      <form id="eliza-login" autocomplete="off" hidden>
         <label for="eliza-code">Acceso privado. ¿Qué código tienes?</label>
         <div class="eliza-login-row">
           <input id="eliza-code" type="password" placeholder="Código de acceso" autocomplete="off" required>
@@ -40,6 +44,14 @@
         <p id="eliza-login-error" role="alert"></p>
         <p class="eliza-login-hint">Karen · Administración · Prueba de ingredientes</p>
       </form>
+      <section id="eliza-chat" hidden aria-label="Mensajes para Karen">
+        <p class="eliza-panel-title">Un mensajito para Karen</p>
+        <form id="eliza-chat-form" class="eliza-chat-form">
+          <textarea id="eliza-chat-input" maxlength="500" rows="3" placeholder="Escribe lo que quieras decirle a Karen…" required></textarea>
+          <button type="submit">Enviar mensaje</button>
+        </form>
+        <p id="eliza-chat-status" class="eliza-chat-status" aria-live="polite"></p>
+      </section>
       <div id="eliza-controls" hidden>
         <p class="eliza-panel-title">Pequeñas travesuras</p>
         <div class="eliza-action-grid">
@@ -73,12 +85,13 @@
       <img id="eliza-showcase-character" src="${expression("welcome")}" alt="Karen saluda al entrar">
       <div id="eliza-showcase-speech">¡Holiii! ¡Qué gusto verte por aquí!</div>
     </div>
+    <div id="eliza-chat-list" class="eliza-chat-display" aria-live="polite" aria-label="Mensajes enviados a Karen" hidden></div>
     <div id="eliza-peek" aria-hidden="true">
       <img id="eliza-peek-character" src="${expression("curious")}" alt="">
       <span id="eliza-peek-message"></span>
     </div>
     <button id="eliza-toggle" type="button" aria-expanded="false" aria-controls="eliza-popover">
-      <span class="eliza-toggle-spark" aria-hidden="true">✧</span><span>Accesos</span>
+      <span class="eliza-toggle-spark" aria-hidden="true">✧</span><span>Mensajes</span>
     </button>
     <div id="visitor-name-gate" class="visitor-name-gate" role="dialog" aria-modal="true" aria-labelledby="visitor-name-title">
       <form id="visitor-name-form" class="visitor-name-card" autocomplete="on">
@@ -136,6 +149,10 @@
   const peekMessage = widget.querySelector("#eliza-peek-message");
   const speech = widget.querySelector("#eliza-speech");
   const login = widget.querySelector("#eliza-login");
+  const menu = widget.querySelector("#eliza-menu");
+  const chat = widget.querySelector("#eliza-chat");
+  const codesOpen = widget.querySelector("#eliza-codes-open");
+  const messagesOpen = widget.querySelector("#eliza-messages-open");
   const codeInput = widget.querySelector("#eliza-code");
   const loginError = widget.querySelector("#eliza-login-error");
   const controls = widget.querySelector("#eliza-controls");
@@ -241,6 +258,8 @@
   }
 
   function showUnlockedPanel() {
+    menu.hidden = true;
+    chat.hidden = true;
     login.hidden = true;
     controls.hidden = false;
     setFace("sparkle", "¡Holiii! ¡Ahora sí, vamos a hacer travesuras!");
@@ -252,23 +271,38 @@
     toggle.setAttribute("aria-expanded", String(open));
     popover.setAttribute("aria-hidden", String(!open));
     if (open) {
+      // Mantener abierto el panel privado mientras siga desbloqueado en esta pestaña,
+      // incluso después de navegar entre las secciones del sitio.
       if (isUnlocked()) showUnlockedPanel();
-      else {
-        login.hidden = false;
-        controls.hidden = true;
-        setFace("curious", "¡Alto ahí! Primero necesito la clave secreta.");
-        window.setTimeout(() => codeInput.focus(), 220);
-      }
+      else showMenu();
     }
   }
 
-  toggle.addEventListener("click", () => setOpen(!open));
+  function showMenu() {
+    menu.hidden = false; login.hidden = true; chat.hidden = true; controls.hidden = true;
+    setFace("welcome", "¿Qué te gustaría hacer?");
+  }
+  codesOpen.addEventListener("click", () => {
+    menu.hidden = true; chat.hidden = true; login.hidden = false; controls.hidden = true;
+    setFace("curious", "¡Alto ahí! Primero necesito la clave secreta.");
+    window.setTimeout(() => codeInput.focus(), 100);
+  });
+  messagesOpen.addEventListener("click", () => {
+    menu.hidden = true; login.hidden = true; controls.hidden = true; chat.hidden = false;
+    setFace("greet", "¡Te leo! Déjame un mensajito.");
+    if (typeof window.elizaLoadChat === "function") window.elizaLoadChat();
+    window.setTimeout(() => widget.querySelector("#eliza-chat-input").focus(), 100);
+  });
+  toggle.addEventListener("click", () => {
+    if (open) setOpen(false);
+    else { setOpen(true); showMenu(); }
+  });
 
   const privateLogout = widget.querySelector("#eliza-private-logout");
   if (privateLogout) privateLogout.addEventListener("click", () => {
     try { sessionStorage.removeItem("eliza-unlocked"); } catch (_) {}
     controls.hidden = true;
-    login.hidden = false;
+    showMenu();
     loginError.textContent = "";
     codeInput.value = "";
     setFace("curious", "¡Hasta luego! La próxima vez necesitarás la clave.");
