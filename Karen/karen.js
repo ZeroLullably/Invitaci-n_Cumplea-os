@@ -58,7 +58,7 @@
           <div id="eliza-presence-list" class="eliza-presence-list"></div>
           <p id="eliza-presence-selected">Todavía no has elegido una sesión.</p>
           <button id="eliza-enter-session" type="button" disabled>Entrar a la sesión</button>
-          <button id="eliza-exit-session" class="eliza-presence-logout" type="button" hidden>Salir de la sesión de Karen</button>
+          <button id="eliza-exit-session" class="eliza-presence-logout" type="button" hidden>Salir de la conexión</button>
           <p id="eliza-remote-status" aria-live="polite"></p>
         </div>
         <button id="eliza-private-logout" class="eliza-presence-logout" type="button">Cerrar sesión privada de Karen</button>
@@ -282,15 +282,12 @@
     button.addEventListener("click", () => {
       const actionName = button.dataset.elizaAction;
       const customMessage = customMessageInput ? customMessageInput.value.trim() : "";
-      if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteAction === "function") {
-        const sent = window.elizaSendRemoteAction(actionName, customMessage);
-        if (sent) {
-          say(`Jejeje... ¡${actionName === "burlarse" ? "a molestar" : "allá voy"}!`);
-          if (customMessageInput) customMessageInput.value = "";
-          return;
-        }
-      }
+      // La reacción se reproduce localmente y también se envía a la sesión visitada.
+      // Así Karen aparece en ambas pantallas cuando está conectada a otra persona.
       performAction(actionName, customMessage || undefined);
+      if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteAction === "function") {
+        window.elizaSendRemoteAction(actionName, customMessage);
+      }
       if (customMessageInput) customMessageInput.value = "";
     });
   });
