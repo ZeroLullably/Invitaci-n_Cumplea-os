@@ -48,30 +48,9 @@
     status.classList.toggle("is-error", error);
   }
 
-  // Para acciones que modifican la hoja usamos JSON directo con fetch.
-  // Apps Script puede redirigir a script.googleusercontent.com; fetch sigue
-  // esa redirección y lee la respuesta JSON sin depender de callbacks globales.
-  async function requestJson(params) {
-    const query = new URLSearchParams({ ...params, _: Date.now() });
-    const response = await fetch(endpoint + "?" + query.toString(), {
-      method: "GET",
-      mode: "cors",
-      cache: "no-store",
-      redirect: "follow",
-      credentials: "omit"
-    });
-    if (!response.ok) {
-      throw new Error(`El servidor respondió con HTTP ${response.status}.`);
-    }
-    let data;
-    try {
-      data = await response.json();
-    } catch (_) {
-      throw new Error("Apps Script no devolvió una respuesta JSON válida.");
-    }
-    return data;
-  }
-
+  // Todas las llamadas a Apps Script usan JSONP. Google redirige las
+  // respuestas a script.googleusercontent.com y fetch puede fallar por CORS;
+  // JSONP permite recibir también la confirmación de la acción de borrado.
   function request(params) {
     return new Promise((resolve, reject) => {
       const callback = "karenMovieCallback_" + (++requestId) + "_" + Date.now();
@@ -171,7 +150,7 @@
           if (!confirm(`¿Eliminar “${movie.title}” sugerida por ${movie.name}?`)) return;
           remove.disabled = true;
           try {
-            const result = await requestJson({ action: "deleteMovieSuggestion", row: movie.row, name: movie.name, code: "KarenProyect01" });
+            const result = await request({ action: "deleteMovieSuggestion", row: movie.row, name: movie.name, code: "KarenProyect01" });
             if (!result || !result.ok) throw new Error(result && result.error || "No se pudo eliminar.");
             if (typeof window.elizaPlayLocalTease === "function") window.elizaPlayLocalTease("¡Ups! Esa película desapareció. Jijiji.");
             if (remoteConnectionActive() && typeof window.elizaSendRemoteAction === "function") window.elizaSendRemoteAction("burlarse", "¡Ups! Esa película desapareció. Jijiji.");
