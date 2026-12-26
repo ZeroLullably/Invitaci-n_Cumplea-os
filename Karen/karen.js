@@ -349,8 +349,11 @@
   };
 
   function isUnlocked() {
-    try { return (sessionStorage.getItem("karen-unlocked") === "1" || sessionStorage.getItem("eliza-unlocked") === "1"); }
-    catch (_) { return false; }
+    try {
+      return sessionStorage.getItem("karen-unlocked") === "1" ||
+        sessionStorage.getItem("eliza-unlocked") === "1" ||
+        sessionStorage.getItem("eliza-mascot-unlocked") === "1";
+    } catch (_) { return false; }
   }
 
   function activeMascotController() {
@@ -398,6 +401,11 @@
     window.setTimeout(() => codeInput.focus(), 100);
   });
   messagesOpen.addEventListener("click", () => {
+    if (chatTitle) {
+      chatTitle.textContent = isUnlocked() && activeMascotController() === "Eliza"
+        ? "Un mensajito para la intrusa"
+        : "Un mensajito para Karen";
+    }
     menu.hidden = true; login.hidden = true; controls.hidden = true; chat.hidden = false;
     setFace("greet", "¡Te leo! Déjame un mensajito.");
     if (typeof window.elizaLoadChat === "function") window.elizaLoadChat();
@@ -431,10 +439,11 @@
     if (enteredCode === ACCESS_CODE) {
       try {
         sessionStorage.setItem("karen-unlocked", "1");
-        sessionStorage.setItem("eliza-unlocked", "1");
+        sessionStorage.removeItem("eliza-unlocked");
         sessionStorage.removeItem("eliza-mascot-unlocked");
       } catch (_) {}
       window.ELIZA_CONTROLLER_MASCOT = "Karen";
+      window.dispatchEvent(new CustomEvent("eliza:controller-unlocked", { detail: { mascot: "Karen" } }));
       if (chatTitle) chatTitle.textContent = "Un mensajito para Karen";
       loginError.textContent = "";
       codeInput.value = "";
@@ -449,6 +458,7 @@
         sessionStorage.removeItem("eliza-unlocked");
       } catch (_) {}
       window.ELIZA_CONTROLLER_MASCOT = "Eliza";
+      window.dispatchEvent(new CustomEvent("eliza:controller-unlocked", { detail: { mascot: "Eliza" } }));
       if (chatTitle) chatTitle.textContent = "Un mensajito para la intrusa";
       loginError.textContent = "";
       codeInput.value = "";
