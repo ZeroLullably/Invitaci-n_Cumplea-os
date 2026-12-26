@@ -13,6 +13,27 @@
     return;
   }
 
+  // Lee el estado actual de conexión en cada render (no solo al cargar el documento).
+  function remoteConnectionActive() {
+    if (window.ELIZA_REMOTE_MODE === true) return true;
+    try { return sessionStorage.getItem("karen-remote-session-active") === "1"; }
+    catch (_) { return false; }
+  }
+  function normalizeGuestName(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ").trim().toLocaleLowerCase("es");
+  }
+  function targetGuestName() {
+    let name = window.ELIZA_TARGET_SESSION_NAME || "";
+    if (!name) {
+      try {
+        name = sessionStorage.getItem("karen-target-session-name") ||
+          (sessionStorage.getItem("karen-target-session-label") || "").split(" · ")[0];
+      } catch (_) {}
+    }
+    return String(name || "").trim();
+  }
+
   let remaining = 2;
   let currentLimit = 2;
   let requestId = 0;
@@ -68,7 +89,8 @@
     const thead = document.createElement("thead");
     const headerRow = document.createElement("tr");
 
-    const headers = window.ELIZA_REMOTE_MODE ? ["Película", "Plataforma", "Acción"] : ["Película", "Plataforma"];
+    const canModerate = remoteConnectionActive() && !!targetGuestName();
+    const headers = canModerate ? ["Película", "Plataforma", "Acción"] : ["Película", "Plataforma"];
     headers.forEach(label => {
       const th = document.createElement("th");
       th.scope = "col";
@@ -93,7 +115,7 @@
         title.appendChild(a);
       } else title.textContent = movie.title || "";
       platform.textContent = movie.platform || "";
-      if (window.ELIZA_REMOTE_MODE && String(movie.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === String(window.ELIZA_TARGET_SESSION_NAME || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()) {
+      if (canModerate && normalizeGuestName(movie.name) === normalizeGuestName(targetGuestName())) {
         const actions = document.createElement("td");
         const remove = document.createElement("button");
         remove.type = "button"; remove.className = "karen-suggestion-delete"; remove.textContent = "Eliminar película";
@@ -104,8 +126,8 @@
             const result = await request({ action: "deleteMovieSuggestion", row: movie.row, name: movie.name, code: "KarenProyect01" });
             if (!result || !result.ok) throw new Error(result && result.error || "No se pudo eliminar.");
             if (typeof window.elizaPlayLocalTease === "function") window.elizaPlayLocalTease("¡Ups! Esa película desapareció. Jijiji.");
-            if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteAction === "function") window.elizaSendRemoteAction("burlarse", "¡Ups! Esa película desapareció. Jijiji.");
-            if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteList === "function") window.elizaSendRemoteList("movie", true);
+            if (remoteConnectionActive() && typeof window.elizaSendRemoteAction === "function") window.elizaSendRemoteAction("burlarse", "¡Ups! Esa película desapareció. Jijiji.");
+            if (remoteConnectionActive() && typeof window.elizaSendRemoteList === "function") window.elizaSendRemoteList("movie", true);
             await loadMovieList();
           } catch (error) { remove.disabled = false; alert(error.message || "No se pudo eliminar la película."); }
         });

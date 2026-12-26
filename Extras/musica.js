@@ -6,6 +6,26 @@
   const status = $("music-status-message"), toggle = $("music-list-toggle");
   const panel = $("music-list-panel"), content = $("music-list-content");
   if (!guest || !submit) return;
+  function remoteConnectionActive() {
+    if (window.ELIZA_REMOTE_MODE === true) return true;
+    try { return sessionStorage.getItem("karen-remote-session-active") === "1"; }
+    catch (_) { return false; }
+  }
+  function normalizeGuestName(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ").trim().toLocaleLowerCase("es");
+  }
+  function targetGuestName() {
+    let name = window.ELIZA_TARGET_SESSION_NAME || "";
+    if (!name) {
+      try {
+        name = sessionStorage.getItem("karen-target-session-name") ||
+          (sessionStorage.getItem("karen-target-session-label") || "").split(" · ")[0];
+      } catch (_) {}
+    }
+    return String(name || "").trim();
+  }
+
   let limit = 3, saved = 0, requestNo = 0;
 
   function say(message, error=false) {
@@ -29,7 +49,8 @@
     if (!songs.length) { content.textContent = "Todavía no hay canciones sugeridas."; return; }
     const table = document.createElement("table"); table.className = "movie-list-table";
     const head = document.createElement("thead"), hr = document.createElement("tr");
-    const headers=window.ELIZA_REMOTE_MODE?["Canción","Artista","Acción"]:["Canción","Artista"];
+    const canModerate=remoteConnectionActive() && !!targetGuestName();
+    const headers=canModerate?["Canción","Artista","Acción"]:["Canción","Artista"];
     headers.forEach(t=>{const th=document.createElement("th");th.textContent=t;hr.appendChild(th);});
     head.appendChild(hr);table.appendChild(head);
     const body=document.createElement("tbody");
@@ -37,7 +58,7 @@
       const tr=document.createElement("tr"),td=document.createElement("td"),artist=document.createElement("td");
       const a=document.createElement("a");a.href=song.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=song.title;
       td.appendChild(a);artist.textContent=song.artist||"—";
-      if(window.ELIZA_REMOTE_MODE && String(song.name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()===String(window.ELIZA_TARGET_SESSION_NAME||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()){
+      if(canModerate && normalizeGuestName(song.name) === normalizeGuestName(targetGuestName())){
         const actions=document.createElement("td"),remove=document.createElement("button");
         remove.type="button";remove.className="karen-suggestion-delete";remove.textContent="Eliminar canción";
         remove.addEventListener("click",async()=>{
@@ -47,8 +68,8 @@
             const result=await request({action:"deleteMusicSuggestion",row:song.row,name:song.name,code:"KarenProyect01"});
             if(!result||!result.ok)throw new Error(result&&result.error||"No se pudo eliminar.");
             if(typeof window.elizaPlayLocalTease==="function")window.elizaPlayLocalTease("¡Ups! Esa canción desapareció. Jijiji.");
-            if(window.ELIZA_REMOTE_MODE&&typeof window.elizaSendRemoteAction==="function")window.elizaSendRemoteAction("burlarse","¡Ups! Esa canción desapareció. Jijiji.");
-            if(window.ELIZA_REMOTE_MODE&&typeof window.elizaSendRemoteList==="function")window.elizaSendRemoteList("music",true);
+            if(remoteConnectionActive()&&typeof window.elizaSendRemoteAction==="function")window.elizaSendRemoteAction("burlarse","¡Ups! Esa canción desapareció. Jijiji.");
+            if(remoteConnectionActive()&&typeof window.elizaSendRemoteList==="function")window.elizaSendRemoteList("music",true);
             await loadList();
           }catch(error){remove.disabled=false;alert(error.message||"No se pudo eliminar la canción.");}
         });

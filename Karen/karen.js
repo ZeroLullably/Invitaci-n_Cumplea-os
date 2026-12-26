@@ -76,7 +76,7 @@
       <span id="eliza-peek-message"></span>
     </div>
     <button id="eliza-toggle" type="button" aria-expanded="false" aria-controls="eliza-popover">
-      <span class="eliza-toggle-spark" aria-hidden="true">✧</span><span>Karen</span>
+      <span class="eliza-toggle-spark" aria-hidden="true">✧</span><span>Accesos</span>
     </button>
     <div id="visitor-name-gate" class="visitor-name-gate" role="dialog" aria-modal="true" aria-labelledby="visitor-name-title">
       <form id="visitor-name-form" class="visitor-name-card" autocomplete="on">
