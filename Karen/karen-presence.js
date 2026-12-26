@@ -65,13 +65,20 @@
   let selectedPath = "";
   let selectedLabel = "";
   let remoteMode = false;
+  try {
+    selectedPath = sessionStorage.getItem("karen-target-session") || "";
+    selectedLabel = sessionStorage.getItem("karen-target-session-label") || "";
+    remoteMode = sessionStorage.getItem("karen-remote-session-active") === "1" && !!selectedPath;
+  } catch (_) {}
   let remoteListener = null;
-  const actionNames = new Set(["burlarse", "saludar", "sonreir", "enojarse"]);
+  const actionNames = new Set(["burlarse", "saludar", "sonreir", "enojarse", "llorar", "nervios"]);
+
+  window.ELIZA_REMOTE_MODE = remoteMode;
 
   function dispatchRemote(action, message) {
-    window.dispatchEvent(new CustomEvent(action === "enter" ? "eliza:remote-enter" : "eliza:remote-action", {
-      detail: { action, message }
-    }));
+    const eventName = action === "enter" ? "eliza:remote-enter" :
+      action === "leave" ? "eliza:remote-leave" : "eliza:remote-action";
+    window.dispatchEvent(new CustomEvent(eventName, { detail: { action, message } }));
   }
 
   function selectSession(path, label) {
@@ -80,7 +87,11 @@
     selectedLabel = label;
     window.ELIZA_TARGET_SESSION_PATH = path;
     window.ELIZA_TARGET_SESSION_LABEL = label;
-    try { localStorage.setItem("eliza-target-session", path); } catch (_) {}
+    try {
+      sessionStorage.setItem("karen-target-session", path);
+      sessionStorage.setItem("karen-target-session-label", label);
+      sessionStorage.removeItem("karen-remote-session-active");
+    } catch (_) {}
     selectedEl.textContent = `Sesión elegida: ${label}.`;
     enterButton.disabled = false;
     enterButton.textContent = remoteMode ? "Ya estás dentro de esta sesión" : "Entrar a la sesión";
@@ -116,7 +127,7 @@
       label.textContent = sessionLabel;
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = selectedPath === session.path ? "Elegido" : "Elegir";
+      button.textContent = selectedPath === session.path ? (remoteMode ? "Conectada" : "Elegida") : "Elegir";
       button.setAttribute("aria-label", `Elegir la sesión de ${sessionLabel}`);
       button.addEventListener("click", () => selectSession(session.path, sessionLabel));
       row.append(label, button);
@@ -126,6 +137,11 @@
       selectedPath = "";
       selectedLabel = "";
       remoteMode = false;
+      try {
+        sessionStorage.removeItem("karen-target-session");
+        sessionStorage.removeItem("karen-target-session-label");
+        sessionStorage.removeItem("karen-remote-session-active");
+      } catch (_) {}
       window.ELIZA_REMOTE_MODE = false;
       enterButton.disabled = true;
       enterButton.hidden = false;
@@ -138,37 +154,59 @@
     }
   }
 
-  function sendRemote(action, message = "") {
-    if (!remoteMode || !selectedPath || !actionNames.has(action)) return false;
+  function pushRemoteEvent(payload, successMessage) {
+    if (!remoteMode || !selectedPath || !db) return false;
     const parts = selectedPath.split("/");
     if (parts.length !== 2) return false;
     const [targetUid, targetSessionId] = parts;
-    const eventsRef = db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`);
-    eventsRef.push({
-      action,
-      message: String(message || "").slice(0, 100),
+    db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`).push({
+      ...payload,
       sender: "Karen",
       createdAt: firebase.database.ServerValue.TIMESTAMP
     }).then(() => {
-      remoteStatus.textContent = `Reacción enviada a ${selectedLabel}.`;
+      if (successMessage) remoteStatus.textContent = successMessage;
     }).catch(error => {
-      remoteStatus.textContent = "No se pudo enviar la reacción. Revisa las reglas de Firebase.";
-      console.error("Karen remote action:", error);
+      remoteStatus.textContent = "No se pudo sincronizar con la sesión. Revisa las reglas de Firebase.";
+      console.error("Karen remote event:", error);
     });
     return true;
   }
+
+  function sendRemote(action, message = "") {
+    if (!actionNames.has(action)) return false;
+    return pushRemoteEvent({
+      action,
+      message: String(message || "").slice(0, 100)
+    }, `Reacción enviada a ${selectedLabel}.`);
+  }
   window.elizaSendRemoteAction = sendRemote;
 
+  window.elizaSendRemotePeek = (kind, visible) => {
+    if (kind !== "movie" && kind !== "music") return false;
+    return pushRemoteEvent({ action: "peek", kind, visible: Boolean(visible) });
+  };
+
   function leaveRemoteSession() {
+    if (!remoteMode) return;
+    // Avisar al invitado antes de desactivar localmente la conexión.
+    pushRemoteEvent({ action: "leave" });
     remoteMode = false;
     window.ELIZA_REMOTE_MODE = false;
+    try { sessionStorage.removeItem("karen-remote-session-active"); } catch (_) {}
     if (customMessageBox) customMessageBox.hidden = true;
     if (exitButton) exitButton.hidden = true;
     enterButton.hidden = false;
     enterButton.disabled = !selectedPath;
     enterButton.textContent = "Entrar a la sesión";
-    remoteStatus.textContent = "Has salido de la sesión de Karen.";
+    if (selectedEl) selectedEl.textContent = selectedLabel
+      ? `Sesión elegida: ${selectedLabel}. Ya no estás conectada.`
+      : "Ya no estás conectada a ninguna sesión.";
+    remoteStatus.textContent = "Has salido de la conexión.";
     if (typeof window.elizaSay === "function") window.elizaSay("¡Me voy por ahora! Puedes elegir otra sesión.");
+    if (listEl) listEl.querySelectorAll(".eliza-presence-item").forEach(row => {
+      const button = row.querySelector("button");
+      if (button && button.textContent === "Conectada") button.textContent = "Elegida";
+    });
   }
 
   if (exitButton) exitButton.addEventListener("click", leaveRemoteSession);
@@ -187,6 +225,11 @@
     }).then(() => {
       remoteMode = true;
       window.ELIZA_REMOTE_MODE = true;
+      try {
+        sessionStorage.setItem("karen-target-session", selectedPath);
+        sessionStorage.setItem("karen-target-session-label", selectedLabel);
+        sessionStorage.setItem("karen-remote-session-active", "1");
+      } catch (_) {}
       enterButton.hidden = true;
       if (exitButton) exitButton.hidden = false;
       if (customMessageBox) customMessageBox.hidden = false;
@@ -250,16 +293,40 @@
         const createdAt = Number(event.createdAt || 0);
         if (createdAt && createdAt < listenerStartedAt - 15000) return;
         if (event.action === "enter") dispatchRemote("enter");
+        else if (event.action === "leave") dispatchRemote("leave");
+        else if (event.action === "peek") {
+          window.dispatchEvent(new CustomEvent("eliza:remote-peek", {
+            detail: { kind: event.kind, visible: event.visible === true }
+          }));
+        }
         else if (actionNames.has(event.action)) dispatchRemote(event.action, event.message || "");
         // El historial se limpia después de reproducir para no repetir reacciones al recargar.
         snapshot.ref.remove().catch(error => console.warn("No se pudo limpiar la reacción:", error));
       }, error => console.error("Karen incoming reactions:", error));
 
-      presenceRoot.on("value", renderSessions, error => {
+      presenceRoot.on("value", snapshot => {
+        renderSessions(snapshot);
+        if (remoteMode && selectedPath) {
+          const targetExists = snapshot.hasChild(selectedPath);
+          if (targetExists) {
+            window.ELIZA_REMOTE_MODE = true;
+            enterButton.hidden = true;
+            if (exitButton) exitButton.hidden = false;
+            if (customMessageBox) customMessageBox.hidden = false;
+            selectedEl.textContent = `Conectada a: ${selectedLabel || "la sesión elegida"}.`;
+            remoteStatus.textContent = `Karen sigue dentro de: ${selectedLabel || "esta sesión"}.`;
+          } else {
+            leaveRemoteSession();
+            selectedEl.textContent = "La sesión elegida se desconectó. Elige otra.";
+          }
+        }
+      }, error => {
         statusEl.textContent = "No se pudo leer la lista de invitados. Revisa las reglas de Firebase.";
         console.error("Karen presence:", error);
       });
-      window.addEventListener("pagehide", () => ownRef.remove());
+      // No borrar la presencia en pagehide: navegar entre secciones recarga el
+      // documento, pero debe conservar la misma sesión hasta que se cierre la pestaña.
+      // onDisconnect().remove() se encarga de limpiar al desconectarse realmente.
     });
   }).catch(error => {
     statusEl.textContent = "No se pudo conectar con Firebase. Revisa la configuración e inténtalo de nuevo.";
