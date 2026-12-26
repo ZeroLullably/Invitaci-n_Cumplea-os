@@ -7,7 +7,7 @@
   const navFaces = {
     "inicio": { face: "welcome", message: "¡Bienvenida!" },
     "detalles": { face: "details", message: "¿Ya revisaste todos los detalles?" },
-    "asistencia": { face: "welcome", message: "¡Qué emoción que puedas venir!" },
+    "asistencia": { face: "sparkle", message: "¡Qué emoción que puedas venir!" },
     "extras": { face: "extras", message: "Aquí hay cosas interesantes..." },
     "ingredientes": { face: "ingredients", message: "Mmm... ¿qué prepararemos?" }
   };
@@ -16,7 +16,9 @@
     burlarse: { face: "tease", message: "¡JA! ¡Te vi!" },
     saludar: { face: "greet", message: "¡Holiiii! ¡Qué gusto verte!" },
     sonreir: { face: "content", message: "Jejeje. Todo está precioso." },
-    enojarse: { face: "angry", message: "¡OYE! ¡Eso no se hace!" }
+    enojarse: { face: "angry", message: "¡OYE! ¡Eso no se hace!" },
+    llorar: { face: "crying", message: "Buaaa... ¡necesito un abrazo!" },
+    nervios: { face: "embarrassed", message: "E-esto... ¿qué está pasando?" }
   };
 
   const widget = document.createElement("div");
@@ -40,6 +42,8 @@
           <button type="button" data-eliza-action="saludar">Saludar</button>
           <button type="button" data-eliza-action="sonreir">Sonreír</button>
           <button type="button" data-eliza-action="enojarse">Enojarse</button>
+          <button type="button" data-eliza-action="llorar">Llorar</button>
+          <button type="button" data-eliza-action="nervios">Nervios</button>
         </div>
         <div id="eliza-custom-message" hidden>
           <label for="eliza-message-input" class="eliza-custom-label">Mensaje para tu invitado</label>
@@ -54,7 +58,7 @@
           <div id="eliza-presence-list" class="eliza-presence-list"></div>
           <p id="eliza-presence-selected">Todavía no has elegido una sesión.</p>
           <button id="eliza-enter-session" type="button" disabled>Entrar a la sesión</button>
-          <button id="eliza-exit-session" class="eliza-presence-logout" type="button" hidden>Salir de la sesión de Karen</button>
+          <button id="eliza-exit-session" class="eliza-presence-logout" type="button" hidden>Salir de la conexión</button>
           <p id="eliza-remote-status" aria-live="polite"></p>
         </div>
         <button id="eliza-private-logout" class="eliza-presence-logout" type="button">Cerrar sesión privada de Karen</button>
@@ -168,8 +172,8 @@
     }, duration);
   }
 
-  function showPeek(target, placement, face, message) {
-    if (!isUnlocked()) return;
+  function showPeek(target, placement, face, message, fromRemote = false) {
+    if (!fromRemote && !isUnlocked()) return;
     const rect = target.getBoundingClientRect();
     peekCharacter.src = expression(face);
     peekMessage.textContent = message;
@@ -196,16 +200,28 @@
   }
 
   let peekTimer;
-  function bindPeek(selector, placement, face, message) {
+  function bindPeek(selector, placement, face, message, kind) {
     document.querySelectorAll(selector).forEach(target => {
-      target.addEventListener("mouseenter", () => showPeek(target, placement, face, message));
-      target.addEventListener("focus", () => showPeek(target, placement, face, message));
-      target.addEventListener("mouseleave", hidePeek);
-      target.addEventListener("blur", hidePeek);
-      target.addEventListener("click", () => {
+      const show = () => {
         showPeek(target, placement, face, message);
+        if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemotePeek === "function") {
+          window.elizaSendRemotePeek(kind, true);
+        }
+      };
+      const hide = () => {
+        hidePeek();
+        if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemotePeek === "function") {
+          window.elizaSendRemotePeek(kind, false);
+        }
+      };
+      target.addEventListener("mouseenter", show);
+      target.addEventListener("focus", show);
+      target.addEventListener("mouseleave", hide);
+      target.addEventListener("blur", hide);
+      target.addEventListener("click", () => {
+        show();
         window.clearTimeout(peekTimer);
-        peekTimer = window.setTimeout(hidePeek, 2400);
+        peekTimer = window.setTimeout(hide, 2400);
       });
     });
   }
@@ -278,15 +294,12 @@
     button.addEventListener("click", () => {
       const actionName = button.dataset.elizaAction;
       const customMessage = customMessageInput ? customMessageInput.value.trim() : "";
-      if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteAction === "function") {
-        const sent = window.elizaSendRemoteAction(actionName, customMessage);
-        if (sent) {
-          say(`Jejeje... ¡${actionName === "burlarse" ? "a molestar" : "allá voy"}!`);
-          if (customMessageInput) customMessageInput.value = "";
-          return;
-        }
-      }
+      // La reacción se reproduce localmente y también se envía a la sesión visitada.
+      // Así Karen aparece en ambas pantallas cuando está conectada a otra persona.
       performAction(actionName, customMessage || undefined);
+      if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteAction === "function") {
+        window.elizaSendRemoteAction(actionName, customMessage);
+      }
       if (customMessageInput) customMessageInput.value = "";
     });
   });
@@ -295,11 +308,27 @@
   window.addEventListener("eliza:remote-enter", () => {
     performAction("saludar", "¡Holiiii! Karen se coló en tu sesión.");
   });
+  window.addEventListener("eliza:remote-leave", () => {
+    performAction("llorar", "Buaaa... ¡Karen salió de tu conexión!");
+  });
   window.addEventListener("eliza:remote-action", event => {
     const detail = event.detail || {};
     if (detail.action && actions[detail.action]) {
       performAction(detail.action, detail.message || actions[detail.action].message);
     }
+  });
+  window.addEventListener("eliza:remote-peek", event => {
+    const detail = event.detail || {};
+    const specs = {
+      movie: { selector: "#movie-list-toggle", placement: "peek-above", face: "movie", message: "jijiji" },
+      music: { selector: "#music-list-toggle", placement: "peek-below", face: "music", message: ":p" }
+    };
+    const spec = specs[detail.kind];
+    if (!spec) return;
+    const target = document.querySelector(spec.selector);
+    if (!target) return;
+    if (detail.visible) showPeek(target, spec.placement, spec.face, spec.message, true);
+    else hidePeek();
   });
 
   document.querySelectorAll("nav a").forEach(link => {
@@ -320,8 +349,8 @@
   });
 
   bindPeek(".cta", "peek-side", "curious", "¿?");
-  bindPeek("#movie-list-toggle", "peek-above", "movie", "jijiji");
-  bindPeek("#music-list-toggle", "peek-below", "music", ":p");
+  bindPeek("#movie-list-toggle", "peek-above", "movie", "jijiji", "movie");
+  bindPeek("#music-list-toggle", "peek-below", "music", ":p", "music");
 
   // La primera carga/recarga muestra la bienvenida; al navegar entre secciones
   // se muestra la expresión asignada a la sección de destino.
