@@ -121,14 +121,18 @@
     }, TARGET_RECONNECT_GRACE_MS);
   }
 
-  const actionNames = new Set(["burlarse", "saludar", "sonreir", "enojarse", "llorar", "nervios"]);
+  const actionNames = new Set([
+    "burlarse", "saludar", "sonreir", "enojarse", "llorar", "nervios",
+    "eliza-1", "eliza-2", "eliza-3", "eliza-4", "eliza-5", "eliza-7", "eliza-8", "eliza-9",
+    "eliza-10", "eliza-10_1", "eliza-10_2", "eliza-10_3", "eliza-10_4", "eliza-10_5"
+  ]);
 
   window.ELIZA_REMOTE_MODE = remoteMode;
 
-  function dispatchRemote(action, message) {
+  function dispatchRemote(action, message, sender = "Karen") {
     const eventName = action === "enter" ? "eliza:remote-enter" :
       action === "leave" ? "eliza:remote-leave" : "eliza:remote-action";
-    window.dispatchEvent(new CustomEvent(eventName, { detail: { action, message } }));
+    window.dispatchEvent(new CustomEvent(eventName, { detail: { action, message, sender } }));
   }
 
   function selectSession(path, label, guestName = "") {
@@ -210,7 +214,7 @@
     const [targetUid, targetSessionId] = parts;
     db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`).push({
       ...payload,
-      sender: "Karen",
+      sender: (() => { try { return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen"; } catch (_) { return "Karen"; } })(),
       createdAt: firebase.database.ServerValue.TIMESTAMP
     }).then(() => {
       if (successMessage) remoteStatus.textContent = successMessage;
@@ -241,7 +245,8 @@
     const [uid, sid] = parts;
     try {
       await db.ref(`eliza/reactions/${uid}/${sid}`).push({
-        action: "navigate", section, sender: "Karen",
+        action: "navigate", section,
+        sender: (() => { try { return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen"; } catch (_) { return "Karen"; } })(),
         createdAt: firebase.database.ServerValue.TIMESTAMP
       });
       return true;
@@ -300,7 +305,7 @@
     const eventRef = db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`).push();
     eventRef.set({
       action: "enter",
-      sender: "Karen",
+      sender: (() => { try { return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen"; } catch (_) { return "Karen"; } })(),
       createdAt: firebase.database.ServerValue.TIMESTAMP
     }).then(() => db.ref(`eliza/chatAccess/${selectedPath}`).set({
       active: true,
@@ -356,8 +361,11 @@
       const chatInput = document.getElementById("eliza-chat-input");
       const chatStatus = document.getElementById("eliza-chat-status");
       const isKarenController = (() => {
-        try { return sessionStorage.getItem("eliza-unlocked") === "1"; }
-        catch (_) { return false; }
+        try {
+          return sessionStorage.getItem("karen-unlocked") === "1" ||
+            sessionStorage.getItem("eliza-unlocked") === "1" ||
+            sessionStorage.getItem("eliza-mascot-unlocked") === "1";
+        } catch (_) { return false; }
       })();
 
       let chatRef = null;
@@ -493,7 +501,7 @@
           if (sendButton) sendButton.disabled = true;
 
           chatRef.push({
-            name: String(visitorName || (isKarenController ? "Karen" : "Invitado")).slice(0, 32),
+            name: String(visitorName || (isKarenController ? (function(){ try { return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen"; } catch (_) { return "Karen"; } })() : "Invitado")).slice(0, 32),
             text: message.slice(0, 500),
             createdAt: firebase.database.ServerValue.TIMESTAMP
           }).then(() => {
@@ -548,11 +556,11 @@
         const event = snapshot.val() || {};
         const createdAt = Number(event.createdAt || 0);
         if (createdAt && createdAt < listenerStartedAt - 15000) return;
-        if (event.action === "enter") dispatchRemote("enter");
-        else if (event.action === "leave") dispatchRemote("leave");
+        if (event.action === "enter") dispatchRemote("enter", "", event.sender || "Karen");
+        else if (event.action === "leave") dispatchRemote("leave", "", event.sender || "Karen");
         else if (event.action === "peek") {
           window.dispatchEvent(new CustomEvent("eliza:remote-peek", {
-            detail: { kind: event.kind, visible: event.visible === true }
+            detail: { kind: event.kind, visible: event.visible === true, sender: event.sender || "Karen" }
           }));
         }
         else if (event.action === "navigate" && ["inicio", "detalles", "asistencia", "extras", "ingredientes"].includes(event.section)) {
@@ -561,7 +569,7 @@
         else if (event.action === "list" && ["movie", "music"].includes(event.kind)) {
           window.dispatchEvent(new CustomEvent("eliza:remote-list", { detail: { kind: event.kind, visible: event.visible === true } }));
         }
-        else if (actionNames.has(event.action)) dispatchRemote(event.action, event.message || "");
+        else if (actionNames.has(event.action)) dispatchRemote(event.action, event.message || "", event.sender || "Karen");
         // El historial se limpia después de reproducir para no repetir reacciones al recargar.
         snapshot.ref.remove().catch(error => console.warn("No se pudo limpiar la reacción:", error));
       }, error => console.error("Karen incoming reactions:", error));

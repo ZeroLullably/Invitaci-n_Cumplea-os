@@ -2,6 +2,7 @@
   "use strict";
 
   const ACCESS_CODE = "KarenProyect01";
+  const ELIZA_ACCESS_CODE = "ElizaProyect02";
   const ADMIN_CODE = "Eli0102";
   const PREVIEW_CODE = "Prueba348";
   const base = new URL("./", document.currentScript.src);
@@ -33,7 +34,7 @@
       <div id="eliza-speech">¡Holiii! ¿Qué vamos a hacer hoy?</div>
       <div id="eliza-menu" class="eliza-menu">
         <button type="button" id="eliza-codes-open">Códigos</button>
-        <button type="button" id="eliza-messages-open">Hablar con Karen</button>
+        <button type="button" id="eliza-messages-open">Hablar con la intrusa</button>
       </div>
       <form id="eliza-login" autocomplete="off" hidden>
         <label for="eliza-code">Acceso privado. ¿Qué código tienes?</label>
@@ -42,7 +43,7 @@
           <button type="submit">Entrar</button>
         </div>
         <p id="eliza-login-error" role="alert"></p>
-        <p class="eliza-login-hint">Karen · Administración · Prueba de ingredientes</p>
+        <p class="eliza-login-hint">Karen · Eliza · Administración · Prueba de ingredientes</p>
       </form>
       <section id="eliza-chat" hidden aria-label="Mensajes para Karen">
         <p class="eliza-panel-title">Un mensajito para Karen</p>
@@ -54,13 +55,41 @@
       </section>
       <div id="eliza-controls" hidden>
         <p class="eliza-panel-title">Pequeñas travesuras</p>
-        <div class="eliza-action-grid">
-          <button type="button" data-eliza-action="burlarse">Burlarse</button>
-          <button type="button" data-eliza-action="saludar">Saludar</button>
-          <button type="button" data-eliza-action="sonreir">Sonreír</button>
-          <button type="button" data-eliza-action="enojarse">Enojarse</button>
-          <button type="button" data-eliza-action="llorar">Llorar</button>
-          <button type="button" data-eliza-action="nervios">Nervios</button>
+        <div id="karen-action-section">
+          <p class="eliza-panel-title">Reacciones de Karen</p>
+          <div class="eliza-action-grid">
+            <button type="button" data-eliza-action="burlarse">Burlarse</button>
+            <button type="button" data-eliza-action="saludar">Saludar</button>
+            <button type="button" data-eliza-action="sonreir">Sonreír</button>
+            <button type="button" data-eliza-action="enojarse">Enojarse</button>
+            <button type="button" data-eliza-action="llorar">Llorar</button>
+            <button type="button" data-eliza-action="nervios">Nervios</button>
+          </div>
+        </div>
+        <div id="eliza-action-section" hidden>
+          <p class="eliza-panel-title">Reacciones de Eliza</p>
+          <div class="eliza-action-grid">
+            <button type="button" data-eliza-face="2" data-eliza-label="Burlarse">Burlarse</button>
+            <button type="button" data-eliza-face="1" data-eliza-label="Saludar">Saludar</button>
+            <button type="button" data-eliza-face="5" data-eliza-label="Sonreír">Sonreír</button>
+            <button type="button" data-eliza-face="4" data-eliza-label="Enojarse">Enojarse</button>
+            <button type="button" data-eliza-face="7" data-eliza-label="Llorar">Llorar</button>
+            <button type="button" data-eliza-face="9" data-eliza-label="Nervios">Nervios</button>
+            <button type="button" data-eliza-face="8" data-eliza-label="Reír">Reír</button>
+            <button type="button" data-eliza-face="3" data-eliza-label="Payaso">Payaso</button>
+          </div>
+          <label class="eliza-flag-label" for="eliza-flag-choice">Banderitas</label>
+          <div class="eliza-flag-row">
+            <select id="eliza-flag-choice">
+              <option value="10">México</option>
+              <option value="10_1">Género queer</option>
+              <option value="10_2">Pansexual</option>
+              <option value="10_3">Lésbica</option>
+              <option value="10_4">LGBT+</option>
+              <option value="10_5">Trans</option>
+            </select>
+            <button type="button" id="eliza-flag-send">Mostrar</button>
+          </div>
         </div>
         <div id="eliza-custom-message" hidden>
           <label for="eliza-message-input" class="eliza-custom-label">Mensaje para tu invitado</label>
@@ -89,6 +118,10 @@
     <div id="eliza-peek" aria-hidden="true">
       <img id="eliza-peek-character" src="${expression("curious")}" alt="">
       <span id="eliza-peek-message"></span>
+    </div>
+    <div id="eliza-mascot-reaction" aria-live="polite" aria-atomic="true" hidden>
+      <img id="eliza-mascot-reaction-image" src="" alt="Eliza">
+      <div id="eliza-mascot-reaction-message"></div>
     </div>
     <button id="eliza-toggle" type="button" aria-expanded="false" aria-controls="eliza-popover">
       <span class="eliza-toggle-spark" aria-hidden="true">✧</span><span>Mensajes</span>
@@ -225,7 +258,12 @@
   function bindPeek(selector, placement, face, message, kind) {
     document.querySelectorAll(selector).forEach(target => {
       const show = () => {
-        showPeek(target, placement, face, message);
+        if (activeMascotController() === "Eliza") {
+          showElizaReaction(kind === "movie" ? "1" : "2",
+            kind === "movie" ? "¡A ver esas películas!" : "¡Vamos con la música!", target, 2400);
+        } else {
+          showPeek(target, placement, face, message);
+        }
         if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemotePeek === "function") {
           window.elizaSendRemotePeek(kind, true);
         }
@@ -247,22 +285,94 @@
       });
     });
   }
-  window.elizaSay = say;
+  const elizaReaction = widget.querySelector("#eliza-mascot-reaction");
+  const elizaReactionImage = widget.querySelector("#eliza-mascot-reaction-image");
+  const elizaReactionMessage = widget.querySelector("#eliza-mascot-reaction-message");
+  const elizaAsset = file => new URL(`../Eliza/assets/${file}.png`, base).href;
+  let elizaReactionTimer = null;
+
+  function showElizaReaction(file, message, target = null, duration = 3200) {
+    if (!elizaReaction || !elizaReactionImage || !elizaReactionMessage) return;
+    elizaReactionImage.src = elizaAsset(file);
+    elizaReactionImage.alt = `Eliza: ${message || "reacción"}`;
+    elizaReactionMessage.textContent = message || "";
+    elizaReaction.hidden = false;
+    elizaReaction.classList.remove("is-visible", "is-peeking");
+    if (target && target.getBoundingClientRect) {
+      const rect = target.getBoundingClientRect();
+      const isMusic = target.id === "music-list-toggle";
+      const width = 116;
+      const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
+      const top = isMusic ? Math.max(8, rect.top - 118) : Math.min(window.innerHeight - 150, rect.bottom + 4);
+      elizaReaction.style.left = `${left}px`;
+      elizaReaction.style.top = `${top}px`;
+      elizaReaction.style.right = "auto";
+      elizaReaction.style.bottom = "auto";
+      elizaReaction.classList.add("is-peeking");
+    } else {
+      elizaReaction.style.left = "16px";
+      elizaReaction.style.top = "16px";
+      elizaReaction.style.right = "auto";
+      elizaReaction.style.bottom = "auto";
+    }
+    void elizaReaction.offsetWidth;
+    elizaReaction.classList.add("is-visible");
+    window.clearTimeout(elizaReactionTimer);
+    elizaReactionTimer = window.setTimeout(() => {
+      elizaReaction.classList.remove("is-visible", "is-peeking");
+      elizaReaction.hidden = true;
+    }, duration);
+  }
+
+  function performElizaAction(file, label, customMessage = "") {
+    const messages = {
+      "1": "¡Holiii! Eliza llegó a la fiesta.",
+      "2": "¡JA! ¡Te vi!",
+      "3": "¡Payasadas, por supuesto!",
+      "4": "¡Estoy enojadísima!",
+      "5": "Jejeje. Todo está precioso.",
+      "7": "Buaaa... ¡necesito un abrazo!",
+      "8": "JAJAJAJA ¡no puedo!",
+      "9": "E-esto... ¿qué está pasando?"
+    };
+    const message = customMessage || messages[file] || `Eliza: ${label}`;
+    showElizaReaction(file, message);
+    if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteAction === "function") {
+      window.elizaSendRemoteAction(`eliza-${file}`, message);
+    }
+  }
+
+  window.elizaShowReaction = showElizaReaction;
   window.elizaPlayLocalTease = message => {
-    performAction("burlarse", message || actions.burlarse.message);
+    if (activeMascotController() === "Eliza") performElizaAction("8", "Reír", message || "¡Ups! ¡Eso desapareció! Jijiji.");
+    else performAction("burlarse", message || actions.burlarse.message);
   };
 
   function isUnlocked() {
-    try { return sessionStorage.getItem("eliza-unlocked") === "1"; }
+    try { return (sessionStorage.getItem("karen-unlocked") === "1" || sessionStorage.getItem("eliza-unlocked") === "1"); }
     catch (_) { return false; }
   }
+
+  function activeMascotController() {
+    try { return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen"; }
+    catch (_) { return "Karen"; }
+  }
+  window.ELIZA_CONTROLLER_MASCOT = activeMascotController();
 
   function showUnlockedPanel() {
     menu.hidden = true;
     chat.hidden = true;
     login.hidden = true;
     controls.hidden = false;
-    setFace("sparkle", "¡Holiii! ¡Ahora sí, vamos a hacer travesuras!");
+    const elizaMode = activeMascotController() === "Eliza";
+    const karenSection = widget.querySelector("#karen-action-section");
+    const elizaSection = widget.querySelector("#eliza-action-section");
+    if (karenSection) karenSection.hidden = elizaMode;
+    if (elizaSection) elizaSection.hidden = !elizaMode;
+    setFace("sparkle", elizaMode
+      ? "¡Llegó la intrusa! Eliza está lista para hacer travesuras."
+      : "¡Holiii! ¡Ahora sí, vamos a hacer travesuras!");
+    if (elizaMode) showElizaReaction("1", "¡Llegó Eliza!", null, 3200);
   }
 
   function setOpen(next) {
@@ -295,12 +405,17 @@
   });
   toggle.addEventListener("click", () => {
     if (open) setOpen(false);
-    else { setOpen(true); showMenu(); }
+    else setOpen(true);
   });
 
   const privateLogout = widget.querySelector("#eliza-private-logout");
   if (privateLogout) privateLogout.addEventListener("click", () => {
-    try { sessionStorage.removeItem("eliza-unlocked"); } catch (_) {}
+    try {
+      sessionStorage.removeItem("eliza-unlocked");
+      sessionStorage.removeItem("karen-unlocked");
+      sessionStorage.removeItem("eliza-mascot-unlocked");
+    } catch (_) {}
+    window.ELIZA_CONTROLLER_MASCOT = "Karen";
     controls.hidden = true;
     showMenu();
     loginError.textContent = "";
@@ -314,7 +429,25 @@
     const enteredCode = String(codeInput.value || "").trim();
 
     if (enteredCode === ACCESS_CODE) {
-      try { sessionStorage.setItem("eliza-unlocked", "1"); } catch (_) {}
+      try {
+        sessionStorage.setItem("karen-unlocked", "1");
+        sessionStorage.setItem("eliza-unlocked", "1");
+        sessionStorage.removeItem("eliza-mascot-unlocked");
+      } catch (_) {}
+      window.ELIZA_CONTROLLER_MASCOT = "Karen";
+      loginError.textContent = "";
+      codeInput.value = "";
+      showUnlockedPanel();
+      return;
+    }
+
+    if (enteredCode === ELIZA_ACCESS_CODE) {
+      try {
+        sessionStorage.setItem("eliza-mascot-unlocked", "1");
+        sessionStorage.removeItem("karen-unlocked");
+        sessionStorage.removeItem("eliza-unlocked");
+      } catch (_) {}
+      window.ELIZA_CONTROLLER_MASCOT = "Eliza";
       loginError.textContent = "";
       codeInput.value = "";
       showUnlockedPanel();
@@ -371,16 +504,39 @@
     });
   });
 
-  // Reacciones remotas recibidas desde la sesión de Eliza.
-  window.addEventListener("eliza:remote-enter", () => {
-    performAction("saludar", "¡Holiiii! Karen se coló en tu sesión.");
+  controls.querySelectorAll("[data-eliza-face]").forEach(button => {
+    button.addEventListener("click", () => {
+      const file = button.dataset.elizaFace;
+      performElizaAction(file, button.dataset.elizaLabel || "Reacción");
+    });
   });
-  window.addEventListener("eliza:remote-leave", () => {
-    performAction("llorar", "Buaaa... ¡Karen salió de tu conexión!");
+  const flagChoice = widget.querySelector("#eliza-flag-choice");
+  const flagSend = widget.querySelector("#eliza-flag-send");
+  if (flagSend && flagChoice) {
+    flagSend.addEventListener("click", () => {
+      const file = flagChoice.value;
+      const label = flagChoice.options[flagChoice.selectedIndex].textContent;
+      performElizaAction(file, `Banderita: ${label}`, `¡Mira esta banderita: ${label}!`);
+    });
+  }
+
+  // Reacciones remotas recibidas desde la sesión de Eliza.
+  window.addEventListener("eliza:remote-enter", event => {
+    const sender = event.detail && event.detail.sender;
+    if (sender === "Eliza") showElizaReaction("1", "¡Holiii! ¡Eliza se coló en tu sesión!");
+    else performAction("saludar", "¡Holiiii! Karen se coló en tu sesión.");
+  });
+  window.addEventListener("eliza:remote-leave", event => {
+    const sender = event.detail && event.detail.sender;
+    if (sender === "Eliza") showElizaReaction("7", "Buaaa... ¡Eliza salió de tu conexión!");
+    else performAction("llorar", "Buaaa... ¡Karen salió de tu conexión!");
   });
   window.addEventListener("eliza:remote-action", event => {
     const detail = event.detail || {};
-    if (detail.action && actions[detail.action]) {
+    if (String(detail.action || "").startsWith("eliza-")) {
+      const file = String(detail.action).slice(6);
+      showElizaReaction(file, detail.message || "¡Eliza está haciendo travesuras!");
+    } else if (detail.action && actions[detail.action]) {
       performAction(detail.action, detail.message || actions[detail.action].message);
     }
   });
@@ -396,14 +552,19 @@
   });
   window.addEventListener("eliza:remote-peek", event => {
     const detail = event.detail || {};
+    const target = document.querySelector(detail.kind === "movie" ? "#movie-list-toggle" : "#music-list-toggle");
+    if (!target) return;
+    if (detail.sender === "Eliza") {
+      if (detail.visible) showElizaReaction(detail.kind === "movie" ? "1" : "2",
+        detail.kind === "movie" ? "¡A ver esas películas!" : "¡Vamos con la música!", target, 2400);
+      return;
+    }
     const specs = {
       movie: { selector: "#movie-list-toggle", placement: "peek-above", face: "movie", message: "jijiji" },
       music: { selector: "#music-list-toggle", placement: "peek-below", face: "music", message: ":p" }
     };
     const spec = specs[detail.kind];
     if (!spec) return;
-    const target = document.querySelector(spec.selector);
-    if (!target) return;
     if (detail.visible) showPeek(target, spec.placement, spec.face, spec.message, true);
     else hidePeek();
   });

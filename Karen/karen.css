@@ -166,3 +166,64 @@ nav a:hover .eliza-nav-face,nav a:focus-visible .eliza-nav-face { transform:rota
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+
+/* Eliza: reacciones independientes de Karen, en la esquina superior izquierda. */
+#eliza-mascot-reaction {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  z-index: 10010;
+  width: 122px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  filter: drop-shadow(0 4px 6px #3e382230);
+}
+#eliza-mascot-reaction[hidden] { display: none !important; }
+#eliza-mascot-reaction.is-visible {
+  opacity: 1;
+  visibility: visible;
+  animation: eliza-mascot-in .28s ease-out both;
+}
+#eliza-mascot-reaction.is-peeking { width: 112px; z-index: 10011; }
+#eliza-mascot-reaction-image {
+  display: block;
+  width: 100%;
+  max-height: 132px;
+  object-fit: contain;
+}
+#eliza-mascot-reaction-message {
+  max-width: 100%;
+  margin-top: -3px;
+  padding: 5px 9px;
+  border: 1px solid #d9c99b;
+  border-radius: 11px;
+  background: #fffaf0;
+  color: #4b5134;
+  font: 14px/1.15 "Apple Garamond", Georgia, serif;
+  text-align: center;
+}
+#eliza-action-section[hidden], #karen-action-section[hidden] { display: none !important; }
+.eliza-flag-label { display:block; margin:10px 0 5px; color:#59623d; font-size:14px; }
+.eliza-flag-row { display:flex; gap:6px; }
+.eliza-flag-row select {
+  min-width:0; flex:1; border:1px solid #d8cba8; border-radius:8px;
+  padding:7px 8px; background:#fff; color:#4b5134; font:14px "Apple Garamond",Georgia,serif;
+}
+.eliza-flag-row button {
+  border:1px solid #a7b86a; border-radius:9px; padding:7px 10px;
+  background:#f1f3df; color:#40502c; font:14px "Apple Garamond",Georgia,serif;
+}
+@keyframes eliza-mascot-in {
+  from { opacity:0; transform:translateY(-8px) scale(.9); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+@media(max-width:650px) {
+  #eliza-mascot-reaction { left:8px; top:8px; width:94px; }
+  #eliza-mascot-reaction-image { max-height:96px; }
+  #eliza-mascot-reaction-message { font-size:12px; padding:4px 6px; }
+}
