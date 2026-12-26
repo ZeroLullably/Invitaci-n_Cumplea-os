@@ -6,8 +6,8 @@
   const expression = name => new URL(`assets/expressions/${name}.png`, base).href;
   const navFaces = {
     "inicio": { face: "sparkle", message: "¡Bienvenida de nuevo!" },
-    "detalles": { face: "curious", message: "¿Ya revisaste todos los detalles?" },
-    "asistencia": { face: "shy", message: "¡Qué emoción que puedas venir!" },
+    "detalles": { face: "surprised", message: "¿Ya revisaste todos los detalles?" },
+    "asistencia": { face: "content", message: "¡Qué emoción que puedas venir!" },
     "extras": { face: "mischievous", message: "Aquí hay cosas interesantes..." },
     "ingredientes": { face: "thinking", message: "Mmm... ¿qué prepararemos?" }
   };
@@ -25,7 +25,6 @@
     <div id="eliza-popover" aria-live="polite" aria-hidden="true">
       <div class="eliza-stage">
         <img id="eliza-character" src="${expression("sparkle")}" alt="Eliza saludando">
-        <img id="eliza-action-character" alt="" aria-hidden="true">
       </div>
       <div id="eliza-speech">¡Holiii! ¿Qué vamos a hacer hoy?</div>
       <form id="eliza-login" autocomplete="off">
@@ -44,8 +43,15 @@
           <button type="button" data-eliza-action="sonreir">Sonreír</button>
           <button type="button" data-eliza-action="enojarse">Enojarse</button>
         </div>
+        <div id="eliza-presence">
+          <p class="eliza-presence-heading"><strong>Invitados conectados</strong><span id="eliza-online-count">—</span></p>
+          <p id="eliza-presence-status">Preparando la conexión…</p>
+          <div id="eliza-presence-list" class="eliza-presence-list"></div>
+          <p id="eliza-presence-selected">Todavía no has elegido una sesión.</p>
+        </div>
       </div>
     </div>
+    <img id="eliza-action-character" alt="" aria-hidden="true">
     <button id="eliza-toggle" type="button" aria-expanded="false" aria-controls="eliza-popover">
       <span class="eliza-toggle-spark" aria-hidden="true">✧</span><span>Eliza</span>
     </button>`;
@@ -75,6 +81,7 @@
     void speech.offsetWidth;
     widget.classList.add("is-talking");
   }
+  window.elizaSay = say;
 
   function isUnlocked() {
     try { return sessionStorage.getItem("eliza-unlocked") === "1"; }
@@ -119,39 +126,42 @@
     }
   });
 
-  function performAction(actionName) {
+  function performAction(actionName, customMessage) {
     const action = actions[actionName];
     if (!action) return;
-    say(action.message);
+    say(customMessage || action.message);
     actionCharacter.src = expression(action.face);
     actionCharacter.alt = `Eliza ${actionName}`;
     widget.classList.remove("is-action-playing");
     void actionCharacter.offsetWidth;
     widget.classList.add("is-action-playing");
     window.clearTimeout(actionTimer);
-    actionTimer = window.setTimeout(() => widget.classList.remove("is-action-playing"), 1900);
+    actionTimer = window.setTimeout(() => widget.classList.remove("is-action-playing"), 2700);
   }
 
   controls.querySelectorAll("[data-eliza-action]").forEach(button => {
     button.addEventListener("click", () => performAction(button.dataset.elizaAction));
   });
 
+  // Evento reservado para cuando Eliza entre visualmente en otra sesión.
+  window.addEventListener("eliza:remote-enter", () => {
+    performAction("saludar", "¡Holiiii! Eliza se coló en tu sesión.");
+  });
+
   document.querySelectorAll("nav a").forEach(link => {
     const label = (link.textContent || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const item = navFaces[label];
     if (!item) return;
-
     const face = document.createElement("img");
     face.className = "eliza-nav-face";
     face.src = expression(item.face);
     face.alt = "";
     face.setAttribute("aria-hidden", "true");
     link.prepend(face);
-
     link.addEventListener("mouseenter", () => { if (open && isUnlocked()) setFace(item.face, item.message); });
     link.addEventListener("focus", () => { if (open && isUnlocked()) setFace(item.face, item.message); });
     link.addEventListener("click", () => {
-      if (open) {
+      if (open && isUnlocked()) {
         try { sessionStorage.setItem("eliza-open", "1"); } catch (_) {}
       }
     });
