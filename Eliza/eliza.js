@@ -23,9 +23,7 @@
   widget.id = "eliza-widget";
   widget.innerHTML = `
     <div id="eliza-popover" aria-live="polite" aria-hidden="true">
-      <div class="eliza-stage">
-        <img id="eliza-character" src="${expression("sparkle")}" alt="Eliza saludando">
-      </div>
+      <div class="eliza-stage" aria-hidden="true"></div>
       <div id="eliza-speech">¡Holiii! ¿Qué vamos a hacer hoy?</div>
       <form id="eliza-login" autocomplete="off">
         <label for="eliza-code">Un rinconcito secreto. ¿Tienes la clave?</label>
@@ -59,6 +57,7 @@
           <button id="eliza-exit-session" class="eliza-presence-logout" type="button" hidden>Salir de la sesión de Eliza</button>
           <p id="eliza-remote-status" aria-live="polite"></p>
         </div>
+        <button id="eliza-private-logout" class="eliza-presence-logout" type="button">Cerrar sesión privada de Eliza</button>
       </div>
     </div>
     <div id="eliza-showcase" aria-live="polite" aria-atomic="true">
@@ -71,7 +70,15 @@
     </div>
     <button id="eliza-toggle" type="button" aria-expanded="false" aria-controls="eliza-popover">
       <span class="eliza-toggle-spark" aria-hidden="true">✧</span><span>Eliza</span>
-    </button>`;
+    </button>
+    <div id="visitor-name-gate" class="visitor-name-gate" role="dialog" aria-modal="true" aria-labelledby="visitor-name-title">
+      <form id="visitor-name-form" class="visitor-name-card" autocomplete="on">
+        <p id="visitor-name-title">¡Antes de entrar! ¿Cómo te llamas?</p>
+        <label for="visitor-name-input">Tu nombre aparecerá en la lista de invitados conectados.</label>
+        <input id="visitor-name-input" name="visitor-name" type="text" maxlength="32" placeholder="Escribe tu nombre" required autocomplete="name">
+        <button type="submit">Entrar a la invitación</button>
+      </form>
+    </div>`;
   document.body.appendChild(widget);
 
   const toggle = widget.querySelector("#eliza-toggle");
@@ -96,8 +103,7 @@
 
   function setFace(face, message) {
     const src = expression(face);
-    character.src = src;
-    character.alt = `Eliza: ${face}`;
+    if (character) { character.src = src; character.alt = `Eliza: ${face}`; }
     showcaseCharacter.src = src;
     showcaseCharacter.alt = `Eliza: ${face}`;
     if (message) say(message);
@@ -191,6 +197,17 @@
   }
 
   toggle.addEventListener("click", () => setOpen(!open));
+
+  const privateLogout = widget.querySelector("#eliza-private-logout");
+  if (privateLogout) privateLogout.addEventListener("click", () => {
+    try { sessionStorage.removeItem("eliza-unlocked"); } catch (_) {}
+    controls.hidden = true;
+    login.hidden = false;
+    loginError.textContent = "";
+    codeInput.value = "";
+    setFace("curious", "¡Hasta luego! La próxima vez necesitarás la clave.");
+    if (typeof window.elizaLeaveRemoteSession === "function") window.elizaLeaveRemoteSession();
+  });
 
   login.addEventListener("submit", event => {
     event.preventDefault();

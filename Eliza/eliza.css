@@ -64,3 +64,19 @@ nav a:hover .eliza-nav-face,nav a:focus-visible .eliza-nav-face { transform:rota
 #eliza-enter-session:disabled { opacity:.48; cursor:not-allowed; }
 #eliza-remote-status { margin:5px 0 0; min-height:0; color:#657343; font-size:12px; line-height:1.25; }
 #eliza-remote-status:empty { display:none; }
+
+/* v7: pedir nombre antes de registrar presencia */
+.visitor-name-gate { position:fixed; inset:0; z-index:20000; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(48,58,35,.28); backdrop-filter:blur(4px); }
+.visitor-name-gate.is-open { display:flex; }
+.visitor-name-card { width:min(390px,100%); display:flex; flex-direction:column; gap:10px; padding:22px; border:1px solid #d9c99b; border-radius:20px; background:#fffaf0; color:#4b5134; box-shadow:0 12px 38px #303a2330; font-family:"Apple Garamond",Georgia,serif; }
+.visitor-name-card p { margin:0; text-align:center; font-size:23px; color:#40502c; }
+.visitor-name-card label { font-size:16px; line-height:1.25; }
+.visitor-name-card input { width:100%; border:1px solid #c9bd91; border-radius:10px; padding:11px 12px; background:#fff; color:#4b5134; font:17px "Apple Garamond",Georgia,serif; }
+.visitor-name-card button { border:1px solid #a7b86a; border-radius:10px; padding:10px 12px; background:#e8edce; color:#40502c; font:17px "Apple Garamond",Georgia,serif; cursor:pointer; }
+/* La expresión de Eliza vive en el escaparate; no se duplica sobre el panel. */
+#eliza-character { display:none !important; }
+.eliza-stage { display:none !important; min-height:0 !important; }
+#eliza-showcase { width:clamp(190px,18vw,285px); right:2.2vw; bottom:12vh; }
+#eliza-showcase-character { max-height:34vh; }
+@media(max-width:850px) { #eliza-showcase { width:clamp(155px,24vw,220px); } #eliza-showcase-character { max-height:27vh; } }
+@media(max-width:650px) { #eliza-showcase { width:min(39vw,155px); right:5px; bottom:14vh; } #eliza-showcase-character { max-height:22vh; } }

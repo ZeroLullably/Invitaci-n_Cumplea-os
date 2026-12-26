@@ -9,6 +9,9 @@
   const customMessageInput = document.getElementById("eliza-message-input");
   const customMessageBox = document.getElementById("eliza-custom-message");
   const remoteStatus = document.getElementById("eliza-remote-status");
+  const nameGate = document.getElementById("visitor-name-gate");
+  const nameForm = document.getElementById("visitor-name-form");
+  const nameInput = document.getElementById("visitor-name-input");
   if (!statusEl || !listEl || !countEl || !selectedEl || !enterButton) return;
 
   const config = window.ELIZA_FIREBASE_CONFIG;
@@ -61,6 +64,7 @@
   }
 
   let app, db, ownUid, ownSessionId, ownRef;
+  let visitorName = "";
   let selectedPath = "";
   let selectedLabel = "";
   let remoteMode = false;
@@ -110,7 +114,8 @@
       const row = document.createElement("div");
       row.className = "eliza-presence-item";
       const label = document.createElement("span");
-      const sessionLabel = `Invitado ${index + 1} · ${session.data.page || "En la invitación"}`;
+      const displayName = String(session.data.name || "Invitado").slice(0, 32);
+      const sessionLabel = `${displayName} · ${session.data.page || "En la invitación"}`;
       label.textContent = sessionLabel;
       const button = document.createElement("button");
       button.type = "button";
@@ -170,6 +175,7 @@
   }
 
   if (exitButton) exitButton.addEventListener("click", leaveRemoteSession);
+  window.elizaLeaveRemoteSession = leaveRemoteSession;
 
   enterButton.addEventListener("click", () => {
     if (!selectedPath) return;
@@ -195,7 +201,32 @@
     });
   });
 
-  Promise.all(scriptUrls.map(loadScript)).then(() => {
+  function requestVisitorName() {
+    return new Promise(resolve => {
+      const saved = (() => { try { return localStorage.getItem("cumple-visitor-name") || ""; } catch (_) { return ""; } })();
+      if (!nameGate || !nameForm || !nameInput) {
+        visitorName = saved || "Invitado";
+        resolve(visitorName);
+        return;
+      }
+      nameInput.value = saved;
+      nameGate.classList.add("is-open");
+      nameInput.focus();
+      const submitName = event => {
+        event.preventDefault();
+        const value = String(nameInput.value || "").trim().replace(/\s+/g, " ").slice(0, 32);
+        if (!value) { nameInput.focus(); return; }
+        visitorName = value;
+        try { localStorage.setItem("cumple-visitor-name", value); } catch (_) {}
+        nameGate.classList.remove("is-open");
+        nameForm.removeEventListener("submit", submitName);
+        resolve(visitorName);
+      };
+      nameForm.addEventListener("submit", submitName);
+    });
+  }
+
+  requestVisitorName().then(() => Promise.all(scriptUrls.map(loadScript))).then(() => {
     const appName = "eliza-presence";
     app = firebase.apps.find(item => item.name === appName) || firebase.initializeApp(config, appName);
     const auth = app.auth();
@@ -215,6 +246,7 @@
           return;
         }
         ownRef.onDisconnect().remove().then(() => ownRef.set({
+          name: visitorName,
           page: pageLabel(),
           connectedAt: firebase.database.ServerValue.TIMESTAMP
         })).then(() => {

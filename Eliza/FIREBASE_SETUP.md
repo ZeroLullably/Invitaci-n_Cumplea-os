@@ -19,10 +19,10 @@ Publica estas reglas para permitir que cada visitante administre su propia prese
         }
       },
       "reactions": {
+        ".write": "auth != null",
         "$uid": {
           "$sessionId": {
-            ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null"
+            ".read": "auth != null && auth.uid === $uid"
           }
         }
       }
@@ -33,6 +33,8 @@ Publica estas reglas para permitir que cada visitante administre su propia prese
 
 ## Funcionamiento
 
+- Al entrar, cada visitante escribe su nombre (hasta 32 caracteres); el nombre se guarda en `eliza/presence` junto con la página y la hora de conexión.
+- El navegador recuerda el nombre para prellenarlo la próxima vez; puede editarse al volver a entrar.
 - Cada pestaña obtiene un identificador de sesión en `sessionStorage`.
 - La lista muestra las otras pestañas conectadas.
 - El botón `Elegir` selecciona una sesión y `Entrar a la sesión` envía la aparición de Eliza.
