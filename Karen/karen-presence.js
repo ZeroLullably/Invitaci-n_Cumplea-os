@@ -292,6 +292,64 @@
     return auth.signInAnonymously().then(credential => {
       ownUid = credential.user.uid;
       ownSessionId = getSessionId();
+      // Chat público de Karen: los mensajes se comparten entre las personas conectadas.
+      const chatList = document.getElementById("eliza-chat-list");
+      const chatForm = document.getElementById("eliza-chat-form");
+      const chatInput = document.getElementById("eliza-chat-input");
+      const chatStatus = document.getElementById("eliza-chat-status");
+      const chatRef = db.ref("eliza/messages");
+      let chatStarted = false;
+      function renderChat(snapshot) {
+        if (!chatList) return;
+        chatList.replaceChildren();
+        const messages = [];
+        snapshot.forEach(child => messages.push({ id: child.key, ...(child.val() || {}) }));
+        messages.slice(-60).forEach(item => {
+          const entry = document.createElement("article");
+          entry.className = "eliza-chat-message";
+          const author = document.createElement("strong");
+          author.textContent = String(item.name || "Invitado").slice(0, 32);
+          const body = document.createElement("p");
+          body.textContent = String(item.text || "").slice(0, 500);
+          entry.append(author, body);
+          chatList.appendChild(entry);
+        });
+        if (!messages.length) {
+          const empty = document.createElement("p");
+          empty.className = "eliza-chat-empty";
+          empty.textContent = "Todavía no hay mensajes. ¡Sé la primera persona en escribir!";
+          chatList.appendChild(empty);
+        }
+        chatList.scrollTop = chatList.scrollHeight;
+      }
+      window.elizaLoadChat = () => {
+        if (!chatStarted) {
+          chatStarted = true;
+          chatRef.limitToLast(60).on("value", renderChat, error => {
+            if (chatStatus) chatStatus.textContent = "No se pudieron cargar los mensajes. Revisa las reglas de Firebase.";
+            console.error("Karen chat read:", error);
+          });
+        }
+      };
+      if (chatForm && chatInput) chatForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const message = String(chatInput.value || "").trim();
+        if (!message) return;
+        if (chatStatus) chatStatus.textContent = "Enviando…";
+        chatForm.querySelector("button").disabled = true;
+        chatRef.push({
+          name: String(visitorName || "Invitado").slice(0, 32),
+          text: message.slice(0, 500),
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        }).then(() => {
+          chatInput.value = "";
+          if (chatStatus) chatStatus.textContent = "Mensaje enviado.";
+        }).catch(error => {
+          if (chatStatus) chatStatus.textContent = "No se pudo enviar. Revisa las reglas de Firebase.";
+          console.error("Karen chat send:", error);
+        }).finally(() => { chatForm.querySelector("button").disabled = false; });
+      });
+
       const presenceRoot = db.ref("eliza/presence");
       ownRef = presenceRoot.child(ownUid).child(ownSessionId);
       const connectedRef = db.ref(".info/connected");
