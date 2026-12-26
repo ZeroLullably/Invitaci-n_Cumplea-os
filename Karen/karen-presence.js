@@ -68,6 +68,7 @@
   try {
     selectedPath = sessionStorage.getItem("karen-target-session") || "";
     selectedLabel = sessionStorage.getItem("karen-target-session-label") || "";
+    window.ELIZA_TARGET_SESSION_NAME = sessionStorage.getItem("karen-target-session-name") || selectedLabel.split(" · ")[0] || "";
     remoteMode = sessionStorage.getItem("karen-remote-session-active") === "1" && !!selectedPath;
   } catch (_) {}
   let remoteListener = null;
@@ -87,9 +88,12 @@
     selectedLabel = label;
     window.ELIZA_TARGET_SESSION_PATH = path;
     window.ELIZA_TARGET_SESSION_LABEL = label;
+    const selectedName = String(label || "Invitado").split(" · ")[0].trim();
+    window.ELIZA_TARGET_SESSION_NAME = selectedName;
     try {
       sessionStorage.setItem("karen-target-session", path);
       sessionStorage.setItem("karen-target-session-label", label);
+      sessionStorage.setItem("karen-target-session-name", selectedName);
       sessionStorage.removeItem("karen-remote-session-active");
     } catch (_) {}
     selectedEl.textContent = `Sesión elegida: ${label}.`;
@@ -184,6 +188,26 @@
   window.elizaSendRemotePeek = (kind, visible) => {
     if (kind !== "movie" && kind !== "music") return false;
     return pushRemoteEvent({ action: "peek", kind, visible: Boolean(visible) });
+  };
+  window.elizaSendRemoteNavigate = async section => {
+    if (!remoteMode || !["inicio", "detalles", "asistencia", "extras", "ingredientes"].includes(section)) return false;
+    const parts = selectedPath.split("/");
+    if (parts.length !== 2) return false;
+    const [uid, sid] = parts;
+    try {
+      await db.ref(`eliza/reactions/${uid}/${sid}`).push({
+        action: "navigate", section, sender: "Karen",
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      return true;
+    } catch (error) {
+      console.error("Karen remote navigation:", error);
+      return false;
+    }
+  };
+  window.elizaSendRemoteList = (kind, visible) => {
+    if (!remoteMode || !["movie", "music"].includes(kind)) return false;
+    return pushRemoteEvent({ action: "list", kind, visible: Boolean(visible) });
   };
 
   function leaveRemoteSession() {
@@ -298,6 +322,12 @@
           window.dispatchEvent(new CustomEvent("eliza:remote-peek", {
             detail: { kind: event.kind, visible: event.visible === true }
           }));
+        }
+        else if (event.action === "navigate" && ["inicio", "detalles", "asistencia", "extras", "ingredientes"].includes(event.section)) {
+          window.dispatchEvent(new CustomEvent("eliza:remote-navigate", { detail: { section: event.section } }));
+        }
+        else if (event.action === "list" && ["movie", "music"].includes(event.kind)) {
+          window.dispatchEvent(new CustomEvent("eliza:remote-list", { detail: { kind: event.kind, visible: event.visible === true } }));
         }
         else if (actionNames.has(event.action)) dispatchRemote(event.action, event.message || "");
         // El historial se limpia después de reproducir para no repetir reacciones al recargar.

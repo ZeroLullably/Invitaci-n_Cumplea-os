@@ -68,7 +68,8 @@
     const thead = document.createElement("thead");
     const headerRow = document.createElement("tr");
 
-    ["Película", "Plataforma"].forEach(label => {
+    const headers = window.ELIZA_REMOTE_MODE ? ["Película", "Plataforma", "Acción"] : ["Película", "Plataforma"];
+    headers.forEach(label => {
       const th = document.createElement("th");
       th.scope = "col";
       th.textContent = label;
@@ -92,8 +93,24 @@
         title.appendChild(a);
       } else title.textContent = movie.title || "";
       platform.textContent = movie.platform || "";
-
-      tr.append(title, platform);
+      if (window.ELIZA_REMOTE_MODE && String(movie.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === String(window.ELIZA_TARGET_SESSION_NAME || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()) {
+        const actions = document.createElement("td");
+        const remove = document.createElement("button");
+        remove.type = "button"; remove.className = "karen-suggestion-delete"; remove.textContent = "Eliminar película";
+        remove.addEventListener("click", async () => {
+          if (!confirm(`¿Eliminar “${movie.title}” sugerida por ${movie.name}?`)) return;
+          remove.disabled = true;
+          try {
+            const result = await request({ action: "deleteMovieSuggestion", row: movie.row, name: movie.name, code: "KarenProyect01" });
+            if (!result || !result.ok) throw new Error(result && result.error || "No se pudo eliminar.");
+            if (typeof window.elizaPlayLocalTease === "function") window.elizaPlayLocalTease("¡Ups! Esa película desapareció. Jijiji.");
+            if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteAction === "function") window.elizaSendRemoteAction("burlarse", "¡Ups! Esa película desapareció. Jijiji.");
+            if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteList === "function") window.elizaSendRemoteList("movie", true);
+            await loadMovieList();
+          } catch (error) { remove.disabled = false; alert(error.message || "No se pudo eliminar la película."); }
+        });
+        actions.appendChild(remove); tr.append(title, platform, actions);
+      } else tr.append(title, platform);
       tbody.appendChild(tr);
     });
 
@@ -126,6 +143,14 @@
         ? "Ocultar películas sugeridas"
         : "Ver películas sugeridas";
 
+      if (opening) await loadMovieList();
+      if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteList === "function") window.elizaSendRemoteList("movie", opening);
+    });
+    window.addEventListener("eliza:remote-list", async event => {
+      if (!event.detail || event.detail.kind !== "movie") return;
+      const opening = event.detail.visible === true;
+      listPanel.hidden = !opening; listToggle.setAttribute("aria-expanded", String(opening));
+      listToggle.textContent = opening ? "Ocultar películas sugeridas" : "Ver películas sugeridas";
       if (opening) await loadMovieList();
     });
   }

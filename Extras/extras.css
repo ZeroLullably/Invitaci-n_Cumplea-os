@@ -36,3 +36,8 @@
 @media (max-width:650px) {
   .extras-page { padding: 24px 12px 36px; }
 }
+
+/* Acciones privadas de Karen para moderar sugerencias de la sesión visitada. */
+.karen-suggestion-delete { margin: 3px; padding: 5px 9px; border: 1px solid #b8b77b; border-radius: 12px; background: #f3f0dc; color: #4a5135; font: inherit; font-size: .88em; cursor: pointer; white-space: nowrap; }
+.karen-suggestion-delete:hover { background: #e6e9c6; }
+.karen-suggestion-delete:disabled { opacity: .55; cursor: wait; }

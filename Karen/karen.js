@@ -226,6 +226,9 @@
     });
   }
   window.elizaSay = say;
+  window.elizaPlayLocalTease = message => {
+    performAction("burlarse", message || actions.burlarse.message);
+  };
 
   function isUnlocked() {
     try { return sessionStorage.getItem("eliza-unlocked") === "1"; }
@@ -317,6 +320,16 @@
       performAction(detail.action, detail.message || actions[detail.action].message);
     }
   });
+  window.addEventListener("eliza:remote-navigate", event => {
+    const section = event.detail && event.detail.section;
+    const map = {
+      inicio: "index.html", detalles: "Detalles/index.html", asistencia: "Asistencia/index.html",
+      extras: "Extras/index.html", ingredientes: "Ingredientes/index.html"
+    };
+    if (!map[section]) return;
+    try { sessionStorage.setItem("karen-section-navigation", "1"); } catch (_) {}
+    location.assign(new URL(map[section], new URL("../", location.href)).href);
+  });
   window.addEventListener("eliza:remote-peek", event => {
     const detail = event.detail || {};
     const specs = {
@@ -337,14 +350,22 @@
     if (!item) return;
     link.addEventListener("mouseenter", () => showShowcase(item.face, item.message, 3200));
     link.addEventListener("focus", () => showShowcase(item.face, item.message, 3200));
-    link.addEventListener("click", event => {
-      if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && link.target !== "_blank") {
+    link.addEventListener("click", async event => {
+      const normalClick = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && link.target !== "_blank";
+      if (normalClick) {
+        event.preventDefault();
         try { sessionStorage.setItem("karen-section-navigation", "1"); } catch (_) {}
+        if (open && isUnlocked()) {
+          try { sessionStorage.setItem("eliza-open", "1"); } catch (_) {}
+        }
+        const section = label;
+        const key = section === "inicio" ? "inicio" : section;
+        if (window.ELIZA_REMOTE_MODE && typeof window.elizaSendRemoteNavigate === "function") {
+          await window.elizaSendRemoteNavigate(key);
+        }
+        location.assign(link.href);
       }
       showShowcase(item.face, item.message, 3200);
-      if (open && isUnlocked()) {
-        try { sessionStorage.setItem("eliza-open", "1"); } catch (_) {}
-      }
     });
   });
 
