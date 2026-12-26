@@ -204,26 +204,35 @@
   function requestVisitorName() {
     return new Promise(resolve => {
       const saved = (() => { try { return localStorage.getItem("cumple-visitor-name") || ""; } catch (_) { return ""; } })();
+      const confirmedThisVisit = (() => { try { return sessionStorage.getItem("cumple-visitor-name-confirmed") === "1"; } catch (_) { return false; } })();
+
       if (!nameGate || !nameForm || !nameInput) {
         visitorName = saved || "Invitado";
         resolve(visitorName);
         return;
       }
-      if (saved) {
-        visitorName = saved;
+
+      // sessionStorage persiste al recargar y al navegar entre las páginas del mismo sitio,
+      // pero se reinicia al iniciar una nueva sesión de pestaña/navegador.
+      if (confirmedThisVisit) {
+        visitorName = saved || "Invitado";
         nameGate.classList.remove("is-open");
         resolve(visitorName);
         return;
       }
-      nameInput.value = "";
+
+      nameInput.value = saved;
       nameGate.classList.add("is-open");
-      nameInput.focus();
+      window.setTimeout(() => nameInput.focus(), 80);
       const submitName = event => {
         event.preventDefault();
         const value = String(nameInput.value || "").trim().replace(/\s+/g, " ").slice(0, 32);
         if (!value) { nameInput.focus(); return; }
         visitorName = value;
-        try { localStorage.setItem("cumple-visitor-name", value); } catch (_) {}
+        try {
+          localStorage.setItem("cumple-visitor-name", value);
+          sessionStorage.setItem("cumple-visitor-name-confirmed", "1");
+        } catch (_) {}
         nameGate.classList.remove("is-open");
         nameForm.removeEventListener("submit", submitName);
         resolve(visitorName);

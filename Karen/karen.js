@@ -5,16 +5,16 @@
   const base = new URL("./", document.currentScript.src);
   const expression = name => new URL(`assets/expressions/${name}.png`, base).href;
   const navFaces = {
-    "inicio": { face: "laughing", message: "¡Bienvenida de nuevo!" },
-    "detalles": { face: "surprised", message: "¿Ya revisaste todos los detalles?" },
+    "inicio": { face: "thinking", message: "¡Bienvenida de nuevo!" },
+    "detalles": { face: "curious", message: "¿Ya revisaste todos los detalles?" },
     "asistencia": { face: "content", message: "¡Qué emoción que puedas venir!" },
-    "extras": { face: "thinking", message: "Aquí hay cosas interesantes..." },
-    "ingredientes": { face: "curious", message: "Mmm... ¿qué prepararemos?" }
+    "extras": { face: "laugh", message: "Aquí hay cosas interesantes..." },
+    "ingredientes": { face: "sparkle", message: "Mmm... ¿qué prepararemos?" }
   };
 
   const actions = {
-    burlarse: { face: "shy", message: "¡JA! ¡Te vi!" },
-    saludar: { face: "sparkle", message: "¡Holiiii! ¡Qué gusto verte!" },
+    burlarse: { face: "surprised", message: "¡JA! ¡Te vi!" },
+    saludar: { face: "content", message: "¡Holiiii! ¡Qué gusto verte!" },
     sonreir: { face: "content", message: "Jejeje. Todo está precioso." },
     enojarse: { face: "angry", message: "¡OYE! ¡Eso no se hace!" }
   };
@@ -276,13 +276,12 @@
   });
 
   bindPeek(".cta", "peek-side", "curious", "¿?");
-  bindPeek("#movie-list-toggle", "peek-above", "laugh", "jijiji");
-  bindPeek("#music-list-toggle", "peek-below", "mischievous", ":p");
+  bindPeek("#movie-list-toggle", "peek-above", "mischievous", "jijiji");
+  bindPeek("#music-list-toggle", "peek-below", "embarrassed", ":p");
 
-  // Eliza da la bienvenida al cargar cada página, sin necesitar abrir su panel.
+  // Karen da la bienvenida al cargar cada página con la expresión de la imagen 4.
   window.setTimeout(() => {
-    setFace("laughing", "¡Holiii! ¡Qué gusto verte por aquí!");
-    showShowcase("laughing", "¡Holiii! ¡Qué gusto verte por aquí!", 3600);
+    showShowcase("thinking", "¡Holiii! ¡Qué gusto verte por aquí!", 3600);
   }, 350);
 
   try {
