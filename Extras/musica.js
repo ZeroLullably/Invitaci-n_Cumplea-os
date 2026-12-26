@@ -103,7 +103,7 @@
             const result=await request({action:"deleteMusicSuggestion",row:song.row,name:song.name,deleteKey:"KarenProyect01"});
             if(!result||!result.ok)throw new Error(result&&result.error||"No se pudo eliminar.");
             if(typeof window.elizaPlayLocalTease==="function")window.elizaPlayLocalTease("¡Ups! Esa canción desapareció. Jijiji.");
-            if(remoteConnectionActive()&&typeof window.elizaSendRemoteAction==="function")window.elizaSendRemoteAction("burlarse","¡Ups! Esa canción desapareció. Jijiji.");
+            if(remoteConnectionActive()&&typeof window.elizaSendRemoteAction==="function")window.elizaSendRemoteAction(window.ELIZA_CONTROLLER_MASCOT === "Eliza" ? "eliza-8" : "burlarse", "¡Ups! Esa canción desapareció. Jijiji.");
             if(remoteConnectionActive()&&typeof window.elizaSendRemoteList==="function")window.elizaSendRemoteList("music",true);
             await loadList();
           }catch(error){remove.disabled=false;alert(error.message||"No se pudo eliminar la canción.");}

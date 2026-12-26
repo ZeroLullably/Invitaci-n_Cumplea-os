@@ -2,17 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panel privado de Karen</title>
+<title>Panel de organización</title>
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="admin.css?v=20261226-6">
+<link rel="stylesheet" href="admin.css?v=20261226-7">
 <link rel="stylesheet" href="../Tarjetas/tarjetas.css?v=20261223-5">
 </head>
 <body class="admin-page">
 <main class="admin-page-main">
-<header class="admin-page-header"><a href="../">← Volver a la invitación</a><h1>Panel privado de Karen</h1></header>
+<header class="admin-page-header"><a href="../">← Volver a la invitación</a><h1>Panel de organización</h1></header>
 <div style="max-width:520px;margin:22px auto 0">
-<button class="admin-open" id="admin-open" type="button">Panel privado de Karen</button>
+
 <div class="admin-panel" hidden="" id="admin-login">
 <h3>Acceso de organización</h3>
 <p>Usa tu clave de administración para abrir el panel completo o el código de prueba para consultar las tarjetas antes de tiempo.</p>
@@ -23,6 +23,11 @@
 </div>
 <div class="admin-panel" hidden="" id="admin-workspace">
 <div class="admin-workspace-heading"><h3>Panel de organización</h3><button class="secondary" id="admin-logout" type="button">Cerrar sesión</button></div>
+<section class="admin-settings admin-preview-entry">
+<h3>Prueba de ingredientes</h3>
+<p class="admin-note">Abre la consulta de tarjetas con el código de prueba.</p>
+<button class="secondary" id="admin-enter-preview" type="button">Entrar en Prueba348</button>
+</section>
 <section class="admin-settings" aria-labelledby="admin-connection-title">
 <h3 id="admin-connection-title">Conexión con Google Sheets</h3>
 <p class="admin-note">Introduce primero tu clave privada para sincronizar invitados y guardar los ajustes.</p>
@@ -97,6 +102,6 @@ Flores de azúcar" rows="5"></textarea>
 </main>
 <script src="../Tarjetas/tarjetas.js?v=20261223-5"></script>
 <script src="../config.js?v=20261223-5"></script>
-<script src="admin.js?v=20261226-6"></script>
+<script src="admin.js?v=20261226-7"></script>
 </body>
 </html>
