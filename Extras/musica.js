@@ -37,14 +37,45 @@
     status.classList.toggle("is-error", error);
   }
   function request(params) {
-    return new Promise((resolve,reject) => {
-      const cb = "karenMusicCallback_" + (++requestNo);
+    return new Promise((resolve, reject) => {
+      const cb = "karenMusicCallback_" + (++requestNo) + "_" + Date.now();
       const script = document.createElement("script");
-      const timer = setTimeout(() => { cleanup(); reject(new Error("La solicitud tardó demasiado.")); },20000);
-      function cleanup(){clearTimeout(timer);delete window[cb];script.remove();}
-      window[cb] = data => {cleanup();resolve(data);};
-      script.onerror = () => {cleanup();reject(new Error("No se pudo conectar con el servidor."));};
-      script.src = endpoint + "?" + new URLSearchParams({...params,callback:cb,_:Date.now()});
+      let settled = false;
+      let timer;
+
+      function cleanup(removeCallback = true) {
+        clearTimeout(timer);
+        script.onerror = null;
+        script.remove();
+        if (removeCallback) delete window[cb];
+      }
+
+      window[cb] = data => {
+        if (settled) return;
+        settled = true;
+        cleanup(true);
+        resolve(data);
+      };
+
+      // Mantiene un callback nulo durante dos minutos tras un timeout para
+      // absorber respuestas tardías de Apps Script sin lanzar ReferenceError.
+      timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup(false);
+        window[cb] = function lateMusicResponseNoop() {};
+        setTimeout(() => { delete window[cb]; }, 120000);
+        reject(new Error("La solicitud tardó más de lo esperado. Comprueba tu conexión e inténtalo de nuevo."));
+      }, 30000);
+
+      script.onerror = () => {
+        if (settled) return;
+        settled = true;
+        cleanup(true);
+        reject(new Error("No se pudo cargar la respuesta del servidor. Inténtalo más tarde."));
+      };
+
+      script.src = endpoint + "?" + new URLSearchParams({ ...params, callback: cb, _: Date.now() }).toString();
       document.body.appendChild(script);
     });
   }

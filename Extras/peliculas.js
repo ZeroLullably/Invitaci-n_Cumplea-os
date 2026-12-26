@@ -50,26 +50,46 @@
 
   function request(params) {
     return new Promise((resolve, reject) => {
-      const callback = "karenMovieCallback_" + (++requestId);
+      const callback = "karenMovieCallback_" + (++requestId) + "_" + Date.now();
       const script = document.createElement("script");
-      const timer = setTimeout(() => {
-        delete window[callback];
-        script.remove();
-        reject(new Error("La solicitud tardó demasiado. Inténtalo de nuevo."));
-      }, 20000);
-      window[callback] = data => {
+      let settled = false;
+      let timer;
+
+      // Si Apps Script responde después del tiempo límite, conserva un callback
+      // vacío temporalmente. Así una respuesta tardía no provoca
+      // "karenMovieCallback_X is not defined" en la consola.
+      function cleanup(removeCallback = true) {
         clearTimeout(timer);
-        delete window[callback];
+        script.onerror = null;
         script.remove();
+        if (removeCallback) delete window[callback];
+      }
+
+      window[callback] = data => {
+        if (settled) return;
+        settled = true;
+        cleanup(true);
         resolve(data);
       };
+
+      timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup(false);
+        window[callback] = function lateMovieResponseNoop() {};
+        setTimeout(() => { delete window[callback]; }, 120000);
+        reject(new Error("La solicitud tardó más de lo esperado. Comprueba tu conexión e inténtalo de nuevo."));
+      }, 30000);
+
       script.onerror = () => {
-        clearTimeout(timer);
-        delete window[callback];
-        script.remove();
-        reject(new Error("No se pudo conectar con la lista de invitados. Inténtalo más tarde."));
+        if (settled) return;
+        settled = true;
+        cleanup(true);
+        reject(new Error("No se pudo cargar la respuesta del servidor. Inténtalo más tarde."));
       };
-      script.src = endpoint + "?" + new URLSearchParams({ ...params, callback, _: Date.now() }).toString();
+
+      const query = new URLSearchParams({ ...params, callback, _: Date.now() });
+      script.src = endpoint + "?" + query.toString();
       document.body.appendChild(script);
     });
   }
