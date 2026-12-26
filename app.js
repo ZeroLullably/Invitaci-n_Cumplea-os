@@ -113,10 +113,15 @@ setInterval(tick, 1000);
   let rows = [];
 
   const adminPreview =
-    sessionStorage.getItem('karenTemporaryAssignmentPreview') === '1';
+    localStorage.getItem('karenTemporaryAssignmentPreview') === '1';
 
-  if (adminPreview) {
-    sessionStorage.removeItem('karenTemporaryAssignmentPreview');
+  const previewLogout = document.getElementById('preview-session-logout');
+  if (previewLogout && adminPreview) previewLogout.hidden = false;
+  if (previewLogout) {
+    previewLogout.addEventListener('click', () => {
+      localStorage.removeItem('karenTemporaryAssignmentPreview');
+      window.location.reload();
+    });
   }
 
   async function init() {

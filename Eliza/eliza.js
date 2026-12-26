@@ -53,7 +53,14 @@
         </div>
       </div>
     </div>
-    <img id="eliza-action-character" alt="" aria-hidden="true">
+    <div id="eliza-showcase" aria-live="polite" aria-atomic="true">
+      <img id="eliza-showcase-character" src="${expression("sparkle")}" alt="Eliza saluda al entrar">
+      <div id="eliza-showcase-speech">¡Holiii! ¡Qué gusto verte por aquí!</div>
+    </div>
+    <div id="eliza-peek" aria-hidden="true">
+      <img id="eliza-peek-character" src="${expression("curious")}" alt="">
+      <span id="eliza-peek-message"></span>
+    </div>
     <button id="eliza-toggle" type="button" aria-expanded="false" aria-controls="eliza-popover">
       <span class="eliza-toggle-spark" aria-hidden="true">✧</span><span>Eliza</span>
     </button>`;
@@ -62,7 +69,12 @@
   const toggle = widget.querySelector("#eliza-toggle");
   const popover = widget.querySelector("#eliza-popover");
   const character = widget.querySelector("#eliza-character");
-  const actionCharacter = widget.querySelector("#eliza-action-character");
+  const showcase = widget.querySelector("#eliza-showcase");
+  const showcaseCharacter = widget.querySelector("#eliza-showcase-character");
+  const showcaseSpeech = widget.querySelector("#eliza-showcase-speech");
+  const peek = widget.querySelector("#eliza-peek");
+  const peekCharacter = widget.querySelector("#eliza-peek-character");
+  const peekMessage = widget.querySelector("#eliza-peek-message");
   const speech = widget.querySelector("#eliza-speech");
   const login = widget.querySelector("#eliza-login");
   const codeInput = widget.querySelector("#eliza-code");
@@ -72,16 +84,58 @@
   let actionTimer;
 
   function setFace(face, message) {
-    character.src = expression(face);
+    const src = expression(face);
+    character.src = src;
     character.alt = `Eliza: ${face}`;
+    showcaseCharacter.src = src;
+    showcaseCharacter.alt = `Eliza: ${face}`;
     if (message) say(message);
   }
 
   function say(message) {
     speech.textContent = message;
+    showcaseSpeech.textContent = message;
     widget.classList.remove("is-talking");
     void speech.offsetWidth;
     widget.classList.add("is-talking");
+    showcase.classList.remove("is-speaking");
+    void showcase.offsetWidth;
+    showcase.classList.add("is-speaking");
+  }
+
+  function showPeek(target, placement, face, message) {
+    const rect = target.getBoundingClientRect();
+    peekCharacter.src = expression(face);
+    peekMessage.textContent = message;
+    peek.className = `is-visible ${placement}`;
+    const width = 112;
+    let left = rect.right + 8;
+    let top = rect.top + rect.height / 2 - 55;
+    if (placement === "peek-above") {
+      left = rect.left + rect.width / 2 - width / 2;
+      top = rect.top - 112;
+    } else if (placement === "peek-below") {
+      left = rect.left + rect.width / 2 - width / 2;
+      top = rect.bottom + 3;
+    }
+    left = Math.max(8, Math.min(window.innerWidth - width - 8, left));
+    top = Math.max(8, Math.min(window.innerHeight - 118, top));
+    peek.style.left = `${left}px`;
+    peek.style.top = `${top}px`;
+  }
+
+  function hidePeek() {
+    peek.className = "";
+    peek.removeAttribute("style");
+  }
+
+  function bindPeek(selector, placement, face, message) {
+    document.querySelectorAll(selector).forEach(target => {
+      target.addEventListener("mouseenter", () => showPeek(target, placement, face, message));
+      target.addEventListener("focus", () => showPeek(target, placement, face, message));
+      target.addEventListener("mouseleave", hidePeek);
+      target.addEventListener("blur", hidePeek);
+    });
   }
   window.elizaSay = say;
 
@@ -131,14 +185,12 @@
   function performAction(actionName, customMessage) {
     const action = actions[actionName];
     if (!action) return;
-    say(customMessage || action.message);
-    actionCharacter.src = expression(action.face);
-    actionCharacter.alt = `Eliza ${actionName}`;
-    widget.classList.remove("is-action-playing");
-    void actionCharacter.offsetWidth;
-    widget.classList.add("is-action-playing");
+    setFace(action.face, customMessage || action.message);
+    showcase.classList.remove("is-celebrating");
+    void showcase.offsetWidth;
+    showcase.classList.add("is-celebrating");
     window.clearTimeout(actionTimer);
-    actionTimer = window.setTimeout(() => widget.classList.remove("is-action-playing"), 2700);
+    actionTimer = window.setTimeout(() => showcase.classList.remove("is-celebrating"), 2700);
   }
 
   controls.querySelectorAll("[data-eliza-action]").forEach(button => {
@@ -176,14 +228,25 @@
     face.alt = "";
     face.setAttribute("aria-hidden", "true");
     link.prepend(face);
-    link.addEventListener("mouseenter", () => { if (open && isUnlocked()) setFace(item.face, item.message); });
-    link.addEventListener("focus", () => { if (open && isUnlocked()) setFace(item.face, item.message); });
+    link.addEventListener("mouseenter", () => setFace(item.face, item.message));
+    link.addEventListener("focus", () => setFace(item.face, item.message));
     link.addEventListener("click", () => {
       if (open && isUnlocked()) {
         try { sessionStorage.setItem("eliza-open", "1"); } catch (_) {}
       }
     });
   });
+
+  bindPeek(".cta", "peek-side", "curious", "¿?");
+  bindPeek("#movie-list-toggle", "peek-above", "mischievous", "jijiji");
+  bindPeek("#music-list-toggle", "peek-below", "embarrassed", ":p");
+
+  // Eliza da la bienvenida al cargar cada página, sin necesitar abrir su panel.
+  window.setTimeout(() => {
+    setFace("sparkle", "¡Holiii! ¡Qué gusto verte por aquí!");
+    showcase.classList.add("is-celebrating");
+    window.setTimeout(() => showcase.classList.remove("is-celebrating"), 2700);
+  }, 350);
 
   try {
     if (sessionStorage.getItem("eliza-open") === "1") {
