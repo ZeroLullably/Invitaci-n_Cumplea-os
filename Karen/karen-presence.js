@@ -259,10 +259,6 @@
     if (!remoteMode) return;
     // Avisar al invitado antes de desactivar localmente la conexión.
     pushRemoteEvent({ action: "leave" });
-    if (selectedPath) {
-      db.ref(`eliza/chatAccess/${selectedPath}`).remove()
-        .catch(error => console.warn("No se pudo cerrar el chat privado:", error));
-    }
     remoteMode = false;
     window.ELIZA_REMOTE_MODE = false;
     window.dispatchEvent(new CustomEvent("eliza:remote-mode-change", { detail: { active: false } }));
@@ -296,11 +292,7 @@
       action: "enter",
       sender: "Karen",
       createdAt: firebase.database.ServerValue.TIMESTAMP
-    }).then(() => db.ref(`eliza/chatAccess/${selectedPath}`).set({
-      active: true,
-      updatedAt: firebase.database.ServerValue.TIMESTAMP,
-      controllerUid: ownUid
-    })).then(() => {
+    }).then(() => {
       remoteMode = true;
       window.ELIZA_REMOTE_MODE = true;
       window.dispatchEvent(new CustomEvent("eliza:remote-mode-change", { detail: { active: true } }));
@@ -341,52 +333,20 @@
     return auth.signInAnonymously().then(credential => {
       ownUid = credential.user.uid;
       ownSessionId = getSessionId();
-      // Chat temporal y privado: solo Karen desbloqueada y la sesión que está visitando.
+      // Chat público de Karen: los mensajes se comparten entre las personas conectadas.
       const chatList = document.getElementById("eliza-chat-list");
       const chatForm = document.getElementById("eliza-chat-form");
       const chatInput = document.getElementById("eliza-chat-input");
       const chatStatus = document.getElementById("eliza-chat-status");
-      const chatAccessOwnRef = db.ref(`eliza/chatAccess/${ownUid}/${ownSessionId}`);
-      const isKarenController = (() => {
-        try { return sessionStorage.getItem("eliza-unlocked") === "1"; }
-        catch (_) { return false; }
-      })();
-      let chatRef = null;
+      const chatRef = db.ref("eliza/messages");
       let chatStarted = false;
-      let chatAccessListener = null;
-      const CHAT_VISIBLE_MS = 6500;
-
-      function stopChatRoom() {
-        if (chatRef && chatStarted) chatRef.off("child_added");
-        chatRef = null;
-        chatStarted = false;
-        if (chatList) {
-          chatList.replaceChildren();
-          chatList.hidden = true;
-        }
-        if (chatForm) {
-          chatForm.querySelectorAll("textarea,button").forEach(control => control.disabled = true);
-        }
-      }
-
-      function startChatRoom(roomPath) {
-        if (!roomPath || !chatList || !chatForm || !chatInput) return;
-        const nextRef = db.ref(`eliza/messages/${roomPath}`);
-        if (chatRef && chatStarted && chatRef.toString() === nextRef.toString()) return;
-        stopChatRoom();
-        chatRef = nextRef;
-        chatStarted = true;
-        chatForm.querySelectorAll("textarea,button").forEach(control => control.disabled = false);
-        if (chatStatus) chatStatus.textContent = "Conexión privada activa.";
-        chatRef.on("child_added", snapshot => {
-          const item = snapshot.val() || {};
-          const createdAt = Number(item.createdAt || 0);
-          const age = Date.now() - createdAt;
-          if (!createdAt || age > CHAT_VISIBLE_MS + 2500) {
-            snapshot.ref.remove().catch(error => console.warn("No se pudo limpiar un mensaje vencido:", error));
-            return;
-          }
-
+      function renderChat(snapshot) {
+        if (!chatList) return;
+        chatList.replaceChildren();
+        const messages = [];
+        snapshot.forEach(child => messages.push({ id: child.key, ...(child.val() || {}) }));
+        chatList.hidden = messages.length === 0;
+        messages.forEach(item => {
           const entry = document.createElement("article");
           entry.className = "eliza-chat-message";
           const author = document.createElement("strong");
@@ -395,86 +355,44 @@
           body.textContent = String(item.text || "").slice(0, 500);
           entry.append(author, body);
           chatList.appendChild(entry);
-          chatList.hidden = false;
-
-          // El mensaje desaparece de ambas pantallas y también se elimina de Firebase.
-          const remaining = Math.max(700, CHAT_VISIBLE_MS - Math.max(0, age));
-          window.setTimeout(() => {
-            entry.remove();
-            if (!chatList.children.length) chatList.hidden = true;
-            snapshot.ref.remove().catch(error => console.warn("No se pudo eliminar el mensaje temporal:", error));
-          }, remaining);
-        }, error => {
-          if (chatStatus) chatStatus.textContent = "No se pudo cargar el mensaje privado.";
-          console.error("Karen private chat read:", error);
         });
+        chatList.scrollTop = chatList.scrollHeight;
       }
-
       window.elizaLoadChat = () => {
-        if (isKarenController) {
-          if (remoteMode && selectedPath) startChatRoom(selectedPath);
-          else if (chatStatus) chatStatus.textContent = "Primero conecta a Karen con una sesión.";
-        } else if (chatStatus) {
-          chatStatus.textContent = "Los mensajes estarán disponibles cuando Karen se conecte contigo.";
+        if (!chatStarted) {
+          chatStarted = true;
+          // Escuchar el historial desde que carga la página, no solo al abrir el formulario.
+          // Así tanto KarenProyect01 como el invitado ven los mensajes en tiempo real.
+          chatRef.on("value", renderChat, error => {
+            if (chatStatus) chatStatus.textContent = "No se pudieron cargar los mensajes. Revisa las reglas de Firebase.";
+            console.error("Karen chat read:", error);
+          });
         }
       };
-
-      if (isKarenController) {
-        // Karen solo abre el chat de la sesión seleccionada.
-        if (remoteMode && selectedPath) startChatRoom(selectedPath);
-        else stopChatRoom();
-      } else {
-        // Los invitados solo pueden escuchar/escribir en su propia sesión,
-        // y únicamente mientras Karen tenga activa la conexión con ellos.
-        chatAccessListener = snapshot => {
-          const access = snapshot.val() || {};
-          if (access.active === true) startChatRoom(`${ownUid}/${ownSessionId}`);
-          else stopChatRoom();
-        };
-        chatAccessOwnRef.on("value", chatAccessListener, error => {
-          console.error("Karen chat access:", error);
-          if (chatStatus) chatStatus.textContent = "No se pudo comprobar el acceso al chat.";
-        });
-      }
-
+      // Iniciar la conversación automáticamente en todas las secciones y navegadores.
+      window.elizaLoadChat();
       if (chatForm && chatInput) chatForm.addEventListener("submit", event => {
         event.preventDefault();
         const message = String(chatInput.value || "").trim();
         if (!message) return;
-        if (!chatRef || !chatStarted) {
-          if (chatStatus) chatStatus.textContent = "El chat solo está disponible durante la conexión con Karen.";
-          return;
-        }
         if (chatStatus) chatStatus.textContent = "Enviando…";
-        const sendButton = chatForm.querySelector("button");
-        if (sendButton) sendButton.disabled = true;
+        chatForm.querySelector("button").disabled = true;
         chatRef.push({
-          name: String(visitorName || "Karen").slice(0, 32),
+          name: String(visitorName || "Invitado").slice(0, 32),
           text: message.slice(0, 500),
           createdAt: firebase.database.ServerValue.TIMESTAMP
         }).then(() => {
           chatInput.value = "";
           if (chatStatus) chatStatus.textContent = "Mensaje enviado.";
         }).catch(error => {
-          if (chatStatus) chatStatus.textContent = "No se pudo enviar el mensaje.";
-          console.error("Karen private chat send:", error);
-        }).finally(() => {
-          if (sendButton) sendButton.disabled = !chatStarted;
-        });
+          if (chatStatus) chatStatus.textContent = "No se pudo enviar. Revisa las reglas de Firebase.";
+          console.error("Karen chat send:", error);
+        }).finally(() => { chatForm.querySelector("button").disabled = false; });
       });
 
       const presenceRoot = db.ref("eliza/presence");
       ownRef = presenceRoot.child(ownUid).child(ownSessionId);
       const connectedRef = db.ref(".info/connected");
-
-      if (isKarenController && remoteMode && selectedPath) {
-        db.ref(`eliza/chatAccess/${selectedPath}`).set({
-          active: true,
-          controllerUid: ownUid,
-          updatedAt: firebase.database.ServerValue.TIMESTAMP
-        }).catch(error => console.warn("No se pudo restaurar el acceso al chat:", error));
-        startChatRoom(selectedPath);
-      }
 
       statusEl.textContent = "Conectando con la invitación…";
       connectedRef.on("value", snapshot => {
