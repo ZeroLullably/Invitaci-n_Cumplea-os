@@ -39,6 +39,7 @@
   let remaining = 2;
   let currentLimit = 2;
   let requestId = 0;
+  let movieListLoading = false;
   const limitMessage = () => `Upsy! Solo ${currentLimit} películas máximo por persona. Si quieres hacer una modificación o aclaración, contacta a la cumpleañera.`;
 
   function setStatus(message, error = false) {
@@ -143,20 +144,31 @@
   }
 
   async function loadMovieList() {
-    if (!listContent) return;
-
+    if (!listContent || movieListLoading) return;
+    movieListLoading = true;
     listContent.textContent = "Cargando películas sugeridas…";
-
     try {
       const data = await request({ action: "publicMovieList" });
-      if (!data || !data.ok) {
-        throw new Error(data && data.error || "No se pudo cargar la lista.");
-      }
+      if (!data || !data.ok) throw new Error(data && data.error || "No se pudo cargar la lista.");
       renderMovieList(data.movies || []);
     } catch (e) {
       listContent.textContent = e.message || "No se pudo cargar la lista de películas.";
+    } finally {
+      movieListLoading = false;
     }
   }
+
+  // Al entrar o salir de una sesión remota, reconstruye la tabla para añadir
+  // o retirar inmediatamente la columna de acciones.
+  window.addEventListener("eliza:remote-mode-change", () => {
+    if (listPanel && !listPanel.hidden) loadMovieList();
+  });
+
+  // La otra sesión no envía un evento cuando guarda una película. Actualizamos
+  // la lista periódicamente mientras Karen está conectada y el panel está abierto.
+  window.setInterval(() => {
+    if (listPanel && !listPanel.hidden && remoteConnectionActive()) loadMovieList();
+  }, 5000);
 
   if (listToggle && listPanel) {
     listToggle.addEventListener("click", async () => {

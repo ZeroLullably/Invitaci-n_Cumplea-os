@@ -5,6 +5,8 @@
   const ADMIN_CODE = "Eli0102";
   const PREVIEW_CODE = "Prueba348";
   const base = new URL("./", document.currentScript.src);
+  // karen.js siempre vive en /Karen/, así que su carpeta padre es la raíz del sitio.
+  const siteRoot = new URL("../", base);
   const expression = name => new URL(`assets/expressions/${name}.png`, base).href;
   const navFaces = {
     "inicio": { face: "welcome", message: "¡Bienvenida!" },
@@ -356,7 +358,7 @@
     };
     if (!map[section]) return;
     try { sessionStorage.setItem("karen-section-navigation", "1"); } catch (_) {}
-    location.assign(new URL(map[section], new URL("../", location.href)).href);
+    location.assign(new URL(map[section], siteRoot).href);
   });
   window.addEventListener("eliza:remote-peek", event => {
     const detail = event.detail || {};

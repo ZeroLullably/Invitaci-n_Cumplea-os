@@ -220,6 +220,7 @@
     pushRemoteEvent({ action: "leave" });
     remoteMode = false;
     window.ELIZA_REMOTE_MODE = false;
+    window.dispatchEvent(new CustomEvent("eliza:remote-mode-change", { detail: { active: false } }));
     try { sessionStorage.removeItem("karen-remote-session-active"); } catch (_) {}
     if (customMessageBox) customMessageBox.hidden = true;
     if (exitButton) exitButton.hidden = true;
@@ -253,6 +254,7 @@
     }).then(() => {
       remoteMode = true;
       window.ELIZA_REMOTE_MODE = true;
+      window.dispatchEvent(new CustomEvent("eliza:remote-mode-change", { detail: { active: true } }));
       try {
         sessionStorage.setItem("karen-target-session", selectedPath);
         sessionStorage.setItem("karen-target-session-label", selectedLabel);
