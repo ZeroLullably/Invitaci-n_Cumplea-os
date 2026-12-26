@@ -1,0 +1,49 @@
+/* Eliza: módulo visual independiente */
+#eliza-widget, #eliza-widget * { box-sizing: border-box; }
+#eliza-widget { position: fixed; left: 16px; bottom: 16px; z-index: 10000; font-family: "Apple Garamond", Georgia, serif; }
+#eliza-toggle {
+  display: inline-flex; align-items: center; gap: 8px; border: 1px solid #a7b86a;
+  border-radius: 999px; padding: 10px 18px; color: #40502c; background: #fffaf0;
+  box-shadow: 0 4px 14px #3d4b2528; font: 17px "Aesthetic", Georgia, serif; cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+#eliza-toggle:hover { transform: translateY(-2px); box-shadow: 0 7px 18px #3d4b2533; }
+#eliza-toggle:focus-visible, #eliza-widget button:focus-visible { outline: 3px solid #c4a34f; outline-offset: 3px; }
+#eliza-toggle .eliza-toggle-spark { color: #b69a45; font-size: 18px; }
+#eliza-popover {
+  position: absolute; left: 0; bottom: 56px; width: min(260px, calc(100vw - 32px));
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(18px) scale(.94);
+  transform-origin: bottom left; transition: opacity .24s ease, transform .28s cubic-bezier(.2,.8,.2,1), visibility .24s;
+}
+#eliza-widget.is-open #eliza-popover { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0) scale(1); }
+#eliza-character {
+  width: 178px; max-width: 72vw; height: auto; object-fit: contain; display: block;
+  filter: drop-shadow(0 5px 5px #3e38232b); animation: eliza-arrive .48s cubic-bezier(.18,.9,.25,1.2) both;
+  transform-origin: bottom left;
+}
+#eliza-speech {
+  position: relative; margin: -5px 0 0 12px; max-width: 235px; padding: 10px 14px;
+  border: 1px solid #d9c99b; border-radius: 16px 16px 16px 4px;
+  background: #fffaf0; color: #4b5134; box-shadow: 0 4px 12px #3d4b251c;
+  font-size: 17px; line-height: 1.2;
+}
+#eliza-widget.is-talking #eliza-speech { animation: eliza-pop .3s ease both; }
+.eliza-nav-face {
+  display: inline-block; width: 25px; height: 25px; object-fit: contain; vertical-align: middle;
+  margin-right: 3px; filter: drop-shadow(0 1px 1px #57452a20); transition: transform .18s ease;
+}
+nav a:hover .eliza-nav-face, nav a:focus-visible .eliza-nav-face { transform: rotate(-8deg) scale(1.16); }
+@keyframes eliza-arrive { from { opacity: 0; transform: translate(-18px, 24px) rotate(-8deg) scale(.82); } to { opacity: 1; transform: translate(0,0) rotate(0) scale(1); } }
+@keyframes eliza-pop { 0% { transform: scale(.85); } 65% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@media (max-width: 650px) {
+  #eliza-widget { left: 10px; bottom: 10px; }
+  #eliza-toggle { padding: 9px 15px; font-size: 15px; }
+  #eliza-popover { bottom: 51px; }
+  #eliza-character { width: 148px; }
+  #eliza-speech { font-size: 15px; }
+  .eliza-nav-face { width: 19px; height: 19px; margin-right: 1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #eliza-toggle, #eliza-popover, #eliza-character, #eliza-speech, .eliza-nav-face { animation: none !important; transition: none !important; }
+}
