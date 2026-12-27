@@ -1,102 +1,63 @@
-/* Navegación interna: conserva vivo el documento que contiene el audio. */
+/* Navegación interna: cambia de sección sin destruir el documento ni el audio. */
 (() => {
-  if (window.__karenSoftNavigationInstalled) return;
-  window.__karenSoftNavigationInstalled = true;
-
-  const persistentScripts = ['personalizacion.js', 'navegacion.js'];
-  const mainSelector = 'main.page, main.admin-page-main';
-  let navigating = false;
-
-  document.head.querySelectorAll('link[rel="stylesheet"]').forEach(node => {
-    node.dataset.sectionStyle = 'true';
-  });
-
-  function isLocalPage(url) {
-    return url.origin === location.origin &&
-      /\.html?$/i.test(url.pathname) &&
-      !/\/reproductor\.html$/i.test(url.pathname);
-  }
-
-  async function navigate(url, addHistory = true, force = false) {
-    if (navigating || (!force && url.href === location.href)) return;
-    navigating = true;
-    document.documentElement.classList.add('is-section-loading');
-
+  if (window.__karenSpaInstalled) return;
+  window.__karenSpaInstalled = true;
+  const sharedCss = href => /\/(styles\.css|fonts\.css|karen\.css|tarjetas\.css)$/i.test(new URL(href, location.href).pathname);
+  const pageScripts = /\/(admin\.js|peliculas\.js|musica\.js)$/i;
+  async function navigate(url, push = true) {
+    const target = new URL(url, location.href);
+    if (target.origin !== location.origin) return;
     try {
-      const response = await fetch(url.href, { credentials: 'same-origin' });
-      if (!response.ok) throw new Error('No se pudo cargar la sección (' + response.status + ').');
-
+      const response = await fetch(target.href, { credentials: 'same-origin' });
+      if (!response.ok) throw new Error('No se pudo cargar la sección.');
       const html = await response.text();
-      const parsed = new DOMParser().parseFromString(html, 'text/html');
-      const currentMain = document.querySelector(mainSelector);
-      const nextMain = parsed.querySelector(mainSelector);
-      if (!currentMain || !nextMain) {
-        throw new Error('No se encontró el contenedor principal de la sección.');
-      }
+      const nextDoc = new DOMParser().parseFromString(html, 'text/html');
+      const nextMain = nextDoc.querySelector('main.page');
+      const currentMain = document.querySelector('main.page');
+      if (!nextMain || !currentMain) throw new Error('Estructura de página no compatible.');
+      currentMain.innerHTML = nextMain.innerHTML;
+      document.title = nextDoc.title || document.title;
 
-      // Prepara los estilos de la nueva sección antes de sustituir el contenido.
-      const nextStyles = [...parsed.head.querySelectorAll('link[rel="stylesheet"]')];
-      document.head.querySelectorAll('link[rel="stylesheet"][data-section-style]').forEach(node => node.remove());
-      nextStyles.forEach(link => {
-        const copy = document.createElement('link');
-        copy.rel = 'stylesheet';
-        copy.href = new URL(link.getAttribute('href'), url).href;
-        copy.dataset.sectionStyle = 'true';
-        document.head.appendChild(copy);
+      // Conserva los estilos globales y sustituye únicamente los propios de la sección.
+      document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+        if (!sharedCss(link.href)) link.remove();
+      });
+      nextDoc.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+        if (!sharedCss(link.href) && ![...document.querySelectorAll('link[rel="stylesheet"]')].some(x => x.href === new URL(link.getAttribute('href'), target).href)) {
+          const clone = document.createElement('link');
+          clone.rel = 'stylesheet';
+          clone.href = new URL(link.getAttribute('href'), target).href;
+          document.head.appendChild(clone);
+        }
       });
 
-      // El reproductor está fuera del main y permanece intacto, incluido su elemento Audio.
-      currentMain.replaceWith(nextMain);
-      document.title = parsed.title || document.title;
-      if (addHistory) history.pushState({ softNavigation: true }, '', url.href);
-
-      // Reinicia solo los scripts propios de la sección. Los scripts globales persisten.
-      document.querySelectorAll('script[data-section-script]').forEach(node => node.remove());
-      const sourceScripts = [...parsed.body.querySelectorAll('script[src]')];
-      for (const source of sourceScripts) {
-        const absolute = new URL(source.getAttribute('src'), url);
-        const filename = absolute.pathname.split('/').pop().split('?')[0].toLowerCase();
-        if (persistentScripts.includes(filename)) continue;
-
-        const script = document.createElement('script');
-        script.src = absolute.href;
-        script.dataset.sectionScript = 'true';
-        script.async = false;
+      // Ejecuta solo los módulos propios de la sección; el reproductor y los
+      // scripts globales permanecen vivos y no se inicializan por segunda vez.
+      for (const oldScript of nextDoc.querySelectorAll('script[src]')) {
+        const src = new URL(oldScript.getAttribute('src'), target);
+        if (!pageScripts.test(src.pathname)) continue;
         await new Promise(resolve => {
+          const script = document.createElement('script');
+          script.src = src.href;
           script.onload = resolve;
-          script.onerror = () => {
-            console.error('No se pudo cargar el script de sección:', absolute.href);
-            resolve();
-          };
+          script.onerror = resolve;
           document.body.appendChild(script);
         });
       }
-
+      if (push) history.pushState({ spa: true }, '', target.href);
       window.scrollTo(0, 0);
-      window.dispatchEvent(new CustomEvent('karen:section-changed', { detail: { url: url.href } }));
     } catch (error) {
-      // No se recarga el documento como respaldo: hacerlo detendría inevitablemente la música.
-      console.error('Navegación interna:', error);
-    } finally {
-      document.documentElement.classList.remove('is-section-loading');
-      navigating = false;
+      console.warn('Navegación interna no disponible; se usará navegación normal.', error);
+      location.href = target.href;
     }
   }
-
   document.addEventListener('click', event => {
-    const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-        link.target || link.hasAttribute('download')) return;
-
-    const url = new URL(link.href, location.href);
-    if (!isLocalPage(url)) return;
-    if (url.pathname === location.pathname && url.search === location.search) return;
-
+    const link = event.target.closest('nav a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target) return;
+    const target = new URL(link.href, location.href);
+    if (target.origin !== location.origin) return;
     event.preventDefault();
-    navigate(url, true);
+    navigate(target.href, true);
   });
-
-  // En atrás/adelante la URL ya cambió; forzamos la carga parcial del destino.
-  window.addEventListener('popstate', () => navigate(new URL(location.href), false, true));
+  window.addEventListener('popstate', () => navigate(location.href, false));
 })();
