@@ -26,16 +26,21 @@
     "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js",
     "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"
   ];
+  const scriptLoadPromises = new Map();
   function loadScript(url) {
-    return new Promise((resolve, reject) => {
+    if (scriptLoadPromises.has(url)) return scriptLoadPromises.get(url);
+    const promise = new Promise((resolve, reject) => {
       const existing = [...document.scripts].find(s => s.src === url);
-      if (existing) { resolve(); return; }
-      const script = document.createElement("script");
-      script.src = url;
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("No se pudo cargar Firebase."));
-      document.head.appendChild(script);
+      if (existing && existing.dataset.loaded === "1") { resolve(); return; }
+      const script = existing || document.createElement("script");
+      const onLoad = () => { script.dataset.loaded = "1"; resolve(); };
+      const onError = () => reject(new Error("No se pudo cargar Firebase: " + url));
+      script.addEventListener("load", onLoad, { once: true });
+      script.addEventListener("error", onError, { once: true });
+      if (!existing) { script.src = url; document.head.appendChild(script); }
     });
+    scriptLoadPromises.set(url, promise);
+    return promise;
   }
   function getSessionId() {
     const key = "eliza-presence-session";
@@ -61,10 +66,38 @@
   }
 
   let app, db, ownUid, ownSessionId, ownRef;
+  // Se comparte con el manejador del botón, que vive fuera del callback de autenticación.
+  let registerChatController = null;
+  let unregisterChatController = null;
   let visitorName = "";
   let selectedPath = "";
   let selectedLabel = "";
   let remoteMode = false;
+
+  function isMascotController() {
+    try {
+      return sessionStorage.getItem("karen-unlocked") === "1" ||
+        sessionStorage.getItem("eliza-unlocked") === "1" ||
+        sessionStorage.getItem("eliza-mascot-unlocked") === "1";
+    } catch (_) { return false; }
+  }
+
+  function unlockedControllerMascots() {
+    const mascots = [];
+    try {
+      if (sessionStorage.getItem("karen-unlocked") === "1") mascots.push("Karen");
+      if (sessionStorage.getItem("eliza-unlocked") === "1" ||
+          sessionStorage.getItem("eliza-mascot-unlocked") === "1") mascots.push("Eliza");
+    } catch (_) {}
+    return mascots.length ? mascots : ["Karen"];
+  }
+
+  function currentControllerMascot() {
+    try {
+      return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen";
+    } catch (_) { return "Karen"; }
+  }
+
   try {
     selectedPath = sessionStorage.getItem("karen-target-session") || "";
     selectedLabel = sessionStorage.getItem("karen-target-session-label") || "";
@@ -72,14 +105,67 @@
     remoteMode = sessionStorage.getItem("karen-remote-session-active") === "1" && !!selectedPath;
   } catch (_) {}
   let remoteListener = null;
-  const actionNames = new Set(["burlarse", "saludar", "sonreir", "enojarse", "llorar", "nervios"]);
+  let targetReconnectTimer = null;
+  const TARGET_RECONNECT_GRACE_MS = 12000;
+
+  function clearTargetReconnectTimer() {
+    if (targetReconnectTimer) {
+      window.clearTimeout(targetReconnectTimer);
+      targetReconnectTimer = null;
+    }
+  }
+
+  function clearSelectedTarget(message) {
+    clearTargetReconnectTimer();
+    selectedPath = "";
+    selectedLabel = "";
+    remoteMode = false;
+    window.ELIZA_REMOTE_MODE = false;
+    try {
+      sessionStorage.removeItem("karen-target-session");
+      sessionStorage.removeItem("karen-target-session-label");
+      sessionStorage.removeItem("karen-target-session-name");
+      sessionStorage.removeItem("karen-target-guest-name");
+      sessionStorage.removeItem("karen-remote-session-active");
+    } catch (_) {}
+    enterButton.disabled = true;
+    enterButton.hidden = false;
+    enterButton.textContent = "Entrar a la sesión";
+    if (exitButton) exitButton.hidden = true;
+    if (customMessageBox) customMessageBox.hidden = true;
+    if (selectedEl) selectedEl.textContent = message || "La sesión elegida se desconectó. Elige otra.";
+    if (remoteStatus) remoteStatus.textContent = "El invitado se desconectó.";
+    if (remoteListener) { remoteListener.off(); remoteListener = null; }
+  }
+
+  function scheduleTargetReconnectCheck() {
+    if (!remoteMode || !selectedPath || targetReconnectTimer) return;
+    const pathAtDisconnect = selectedPath;
+    targetReconnectTimer = window.setTimeout(() => {
+      targetReconnectTimer = null;
+      if (!db || !remoteMode || selectedPath !== pathAtDisconnect) return;
+      db.ref(`eliza/presence/${pathAtDisconnect}`).once("value")
+        .then(snapshot => {
+          if (snapshot.exists()) return; // La misma pestaña volvió a registrarse.
+          leaveRemoteSession();
+          clearSelectedTarget("La sesión terminó. Elige otra para volver a conectarte.");
+        })
+        .catch(error => console.warn("No se pudo verificar la sesión remota:", error));
+    }, TARGET_RECONNECT_GRACE_MS);
+  }
+
+  const actionNames = new Set([
+    "burlarse", "saludar", "sonreir", "enojarse", "llorar", "nervios",
+    "eliza-1", "eliza-2", "eliza-3", "eliza-4", "eliza-5", "eliza-7", "eliza-8", "eliza-9",
+    "eliza-10", "eliza-10_1", "eliza-10_2", "eliza-10_3", "eliza-10_4", "eliza-10_5"
+  ]);
 
   window.ELIZA_REMOTE_MODE = remoteMode;
 
-  function dispatchRemote(action, message) {
+  function dispatchRemote(action, message, sender = "Karen") {
     const eventName = action === "enter" ? "eliza:remote-enter" :
       action === "leave" ? "eliza:remote-leave" : "eliza:remote-action";
-    window.dispatchEvent(new CustomEvent(eventName, { detail: { action, message } }));
+    window.dispatchEvent(new CustomEvent(eventName, { detail: { action, message, sender } }));
   }
 
   function selectSession(path, label, guestName = "") {
@@ -140,25 +226,17 @@
       row.append(label, button);
       listEl.appendChild(row);
     });
-    if (selectedPath && !sessions.some(item => item.path === selectedPath)) {
-      selectedPath = "";
-      selectedLabel = "";
-      remoteMode = false;
-      try {
-        sessionStorage.removeItem("karen-target-session");
-        sessionStorage.removeItem("karen-target-session-label");
-        sessionStorage.removeItem("karen-target-guest-name");
-        sessionStorage.removeItem("karen-remote-session-active");
-      } catch (_) {}
-      window.ELIZA_REMOTE_MODE = false;
-      enterButton.disabled = true;
-      enterButton.hidden = false;
-      enterButton.textContent = "Entrar a la sesión";
-      if (exitButton) exitButton.hidden = true;
-      if (customMessageBox) customMessageBox.hidden = true;
-      selectedEl.textContent = "La sesión elegida se desconectó. Elige otra.";
-      remoteStatus.textContent = "El invitado salió de la página.";
-      if (remoteListener) { remoteListener.off(); remoteListener = null; }
+    if (selectedPath) {
+      const targetIsPresent = sessions.some(item => item.path === selectedPath);
+      if (targetIsPresent) {
+        clearTargetReconnectTimer();
+      } else if (remoteMode) {
+        // Un cambio de sección provoca una reconexión breve de Firebase.
+        // Esperamos antes de considerar que el invitado abandonó la sesión.
+        scheduleTargetReconnectCheck();
+      } else {
+        clearSelectedTarget("La sesión elegida ya no está disponible. Elige otra.");
+      }
     }
   }
 
@@ -169,7 +247,7 @@
     const [targetUid, targetSessionId] = parts;
     db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`).push({
       ...payload,
-      sender: "Karen",
+      sender: (() => { try { return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen"; } catch (_) { return "Karen"; } })(),
       createdAt: firebase.database.ServerValue.TIMESTAMP
     }).then(() => {
       if (successMessage) remoteStatus.textContent = successMessage;
@@ -200,7 +278,8 @@
     const [uid, sid] = parts;
     try {
       await db.ref(`eliza/reactions/${uid}/${sid}`).push({
-        action: "navigate", section, sender: "Karen",
+        action: "navigate", section,
+        sender: (() => { try { return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen"; } catch (_) { return "Karen"; } })(),
         createdAt: firebase.database.ServerValue.TIMESTAMP
       });
       return true;
@@ -214,10 +293,24 @@
     return pushRemoteEvent({ action: "list", kind, visible: Boolean(visible) });
   };
 
+  function stopChatRoomIfAvailable() {
+    if (typeof window.elizaStopChatRoom === "function") window.elizaStopChatRoom();
+  }
+
   function leaveRemoteSession() {
     if (!remoteMode) return;
     // Avisar al invitado antes de desactivar localmente la conexión.
     pushRemoteEvent({ action: "leave" });
+    if (selectedPath && db && isMascotController()) {
+      if (typeof unregisterChatController === "function") {
+        unregisterChatController(selectedPath).catch(error => {
+          console.warn("No se pudo retirar este controlador del chat:", error);
+        });
+      } else {
+        console.warn("El registro de salida todavía no está disponible; se cerrará la conexión local.");
+      }
+    }
+    stopChatRoomIfAvailable();
     remoteMode = false;
     window.ELIZA_REMOTE_MODE = false;
     window.dispatchEvent(new CustomEvent("eliza:remote-mode-change", { detail: { active: false } }));
@@ -246,13 +339,28 @@
     const parts = selectedPath.split("/");
     if (parts.length !== 2) return;
     const [targetUid, targetSessionId] = parts;
+    let failedStep = "registrar el acceso privado (chatAccess)";
+    if (!db || typeof registerChatController !== "function") {
+      remoteStatus.textContent = "Firebase todavía está inicializándose. Espera unos segundos e inténtalo de nuevo.";
+      console.warn("Karen remote enter: Firebase/chatAccess aún no está listo.", {
+        databaseReady: Boolean(db),
+        registerReady: typeof registerChatController === "function"
+      });
+      return;
+    }
     const eventRef = db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`).push();
-    eventRef.set({
-      action: "enter",
-      sender: "Karen",
-      createdAt: firebase.database.ServerValue.TIMESTAMP
+    registerChatController(selectedPath).then(() => {
+      failedStep = "enviar el aviso de entrada (reactions)";
+      return eventRef.set({
+        action: "enter",
+        sender: (() => { try { return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen"; } catch (_) { return "Karen"; } })(),
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
     }).then(() => {
       remoteMode = true;
+      if (typeof window.elizaStartChatRoom === "function") {
+        window.elizaStartChatRoom(selectedPath);
+      }
       window.ELIZA_REMOTE_MODE = true;
       window.dispatchEvent(new CustomEvent("eliza:remote-mode-change", { detail: { active: true } }));
       try {
@@ -263,11 +371,13 @@
       enterButton.hidden = true;
       if (exitButton) exitButton.hidden = false;
       if (customMessageBox) customMessageBox.hidden = false;
-      remoteStatus.textContent = `Karen está visitando: ${selectedLabel}.`;
-      if (typeof window.elizaSay === "function") window.elizaSay("¡Ya me colé! Ahora puedo hacer travesuras aquí.");
+      remoteStatus.textContent = `${currentControllerMascot()} está visitando: ${selectedLabel}.`;
+      if (typeof window.elizaSay === "function") window.elizaSay(`¡${currentControllerMascot()} ya se coló! Ahora puede hacer travesuras aquí.`);
     }).catch(error => {
-      remoteStatus.textContent = "No se pudo entrar. Revisa las reglas de Firebase.";
-      console.error("Karen remote enter:", error);
+      const code = String(error && error.code || "sin código");
+      const detail = String(error && error.message || error || "Error desconocido");
+      remoteStatus.textContent = `Firebase rechazó el paso: ${failedStep}. (${code})`;
+      console.error("Karen remote enter:", { step: failedStep, code, message: detail, error });
     });
   });
 
@@ -292,6 +402,216 @@
     return auth.signInAnonymously().then(credential => {
       ownUid = credential.user.uid;
       ownSessionId = getSessionId();
+      // Chat privado y temporal por sesión: solo Karen desbloqueada y el invitado conectado.
+      const chatList = document.getElementById("eliza-chat-list");
+      const chatForm = document.getElementById("eliza-chat-form");
+      const chatInput = document.getElementById("eliza-chat-input");
+      const chatStatus = document.getElementById("eliza-chat-status");
+      let chatRef = null;
+      let chatStarted = false;
+      let chatAccessRef = null;
+      const CHAT_VISIBLE_MS = 6500;
+
+      function accessRefFor(roomPath) {
+        return db.ref(`eliza/chatAccess/${roomPath}`);
+      }
+
+      registerChatController = function (roomPath) {
+        const ref = accessRefFor(roomPath);
+        return ref.transaction(current => {
+          const access = current || {};
+          const controllers = { ...(access.controllers || {}) };
+          const roles = { ...(access.controllerRoles || {}) };
+          const userRoles = { ...(roles[ownUid] || {}) };
+          unlockedControllerMascots().forEach(mascot => { userRoles[mascot] = true; });
+          roles[ownUid] = userRoles;
+          controllers[ownUid] = true;
+          return {
+            ...access,
+            active: true,
+            controllers,
+            controllerRoles: roles,
+            updatedAt: Date.now()
+          };
+        }).then(result => {
+          if (!result.committed) throw new Error("No se pudo registrar el controlador del chat.");
+          return result.snapshot;
+        });
+      };
+
+      unregisterChatController = function (roomPath) {
+        const ref = accessRefFor(roomPath);
+        return ref.transaction(current => {
+          if (!current) return current;
+          const access = current;
+          const controllers = { ...(access.controllers || {}) };
+          const roles = { ...(access.controllerRoles || {}) };
+          // Al salir se retira únicamente esta cuenta controladora.
+          // Los demás controladores conservan sus permisos.
+          delete roles[ownUid];
+          delete controllers[ownUid];
+          const active = Object.keys(controllers).length > 0;
+          return {
+            ...access,
+            active,
+            controllers,
+            controllerRoles: roles,
+            updatedAt: Date.now()
+          };
+        });
+      };
+
+      function stopChatRoom() {
+        if (chatRef && chatStarted) chatRef.off("child_added");
+        chatRef = null;
+        chatStarted = false;
+        if (chatList) {
+          chatList.replaceChildren();
+          chatList.hidden = true;
+        }
+        if (chatForm) {
+          chatForm.querySelectorAll("textarea, button").forEach(control => {
+            control.disabled = true;
+          });
+        }
+      }
+
+      function startChatRoom(roomPath) {
+        if (!roomPath || !chatList || !chatForm || !chatInput) return;
+        const nextRef = db.ref(`eliza/messages/${roomPath}`);
+        if (chatRef && chatStarted && chatRef.toString() === nextRef.toString()) return;
+
+        stopChatRoom();
+        chatRef = nextRef;
+        chatStarted = true;
+        chatForm.querySelectorAll("textarea, button").forEach(control => {
+          control.disabled = false;
+        });
+        if (chatStatus) chatStatus.textContent = "Conexión privada activa.";
+
+        chatRef.on("child_added", snapshot => {
+          const item = snapshot.val() || {};
+          const createdAt = Number(item.createdAt || 0);
+          const age = Date.now() - createdAt;
+
+          // No recuperar mensajes vencidos; limpiar también el registro de Firebase.
+          if (!createdAt || age > CHAT_VISIBLE_MS + 2500) {
+            snapshot.ref.remove().catch(error => {
+              console.warn("No se pudo limpiar un mensaje vencido:", error);
+            });
+            return;
+          }
+
+          const entry = document.createElement("article");
+          entry.className = "eliza-chat-message";
+          const author = document.createElement("strong");
+          author.textContent = String(item.name || "Invitado").slice(0, 32);
+          const body = document.createElement("p");
+          body.textContent = String(item.text || "").slice(0, 500);
+          entry.append(author, body);
+          chatList.appendChild(entry);
+          chatList.hidden = false;
+
+          // El mensaje se retira de ambas pantallas y de Firebase tras unos segundos.
+          const remaining = Math.max(500, CHAT_VISIBLE_MS - Math.max(0, age));
+          window.setTimeout(() => {
+            entry.remove();
+            if (!chatList.children.length) chatList.hidden = true;
+            snapshot.ref.remove().catch(error => {
+              console.warn("No se pudo eliminar el mensaje temporal:", error);
+            });
+          }, remaining);
+        }, error => {
+          if (chatStatus) chatStatus.textContent = "No se pudieron cargar los mensajes. Revisa el acceso privado de Firebase.";
+          console.error("Karen private chat read:", error);
+        });
+      }
+
+      window.elizaStopChatRoom = stopChatRoom;
+      window.elizaStartChatRoom = roomPath => {
+        if (isMascotController() && roomPath) startChatRoom(roomPath);
+      };
+
+      window.addEventListener("eliza:controller-unlocked", event => {
+        if (!event.detail || !["Karen", "Eliza"].includes(event.detail.mascot)) return;
+        if (remoteMode && selectedPath) {
+          registerChatController(selectedPath)
+            .then(() => startChatRoom(selectedPath))
+            .catch(error => {
+              if (chatStatus) chatStatus.textContent = "No se pudo activar el chat privado.";
+              console.error("Controller chat activation:", error);
+            });
+        }
+      });
+
+      window.elizaLoadChat = () => {
+        if (isMascotController()) {
+          if (remoteMode && selectedPath) startChatRoom(selectedPath);
+          else if (chatStatus) chatStatus.textContent = "No hay ninguna intrusa detectada.";
+        } else if (chatStatus) {
+          chatStatus.textContent = "El chat estará disponible cuando Karen o Eliza se conecten contigo.";
+        }
+      };
+
+      if (isMascotController()) {
+        // Al navegar entre secciones, recuperar el acceso de la sesión remota seleccionada.
+        if (remoteMode && selectedPath) {
+          chatAccessRef = accessRefFor(selectedPath);
+          registerChatController(selectedPath).then(() => startChatRoom(selectedPath)).catch(error => {
+            if (chatStatus) chatStatus.textContent = "No se pudo activar el chat privado.";
+            console.error("Karen chat access restore:", error);
+          });
+        } else {
+          stopChatRoom();
+        }
+      } else {
+        // El invitado solo escucha su propia ruta y únicamente con acceso activo de Karen.
+        const ownChatAccessRef = db.ref(`eliza/chatAccess/${ownUid}/${ownSessionId}`);
+        ownChatAccessRef.on("value", snapshot => {
+          const access = snapshot.val() || {};
+          if (access.active === true) {
+            startChatRoom(`${ownUid}/${ownSessionId}`);
+          } else {
+            stopChatRoom();
+            if (chatStatus) chatStatus.textContent = "Esperando a que Karen o Eliza se conecten contigo.";
+          }
+        }, error => {
+          if (chatStatus) chatStatus.textContent = "No se pudo comprobar el acceso privado al chat.";
+          console.error("Karen chat access read:", error);
+        });
+      }
+
+      if (chatForm && chatInput) {
+        chatForm.addEventListener("submit", event => {
+          event.preventDefault();
+          const message = String(chatInput.value || "").trim();
+          if (!message) return;
+
+          if (!chatRef || !chatStarted) {
+            if (chatStatus) chatStatus.textContent = "El chat solo está disponible durante una conexión activa.";
+            return;
+          }
+
+          if (chatStatus) chatStatus.textContent = "Enviando…";
+          const sendButton = chatForm.querySelector("button");
+          if (sendButton) sendButton.disabled = true;
+
+          chatRef.push({
+            name: String(isMascotController() ? currentControllerMascot() : (visitorName || "Invitado")).slice(0, 32),
+            text: message.slice(0, 500),
+            createdAt: firebase.database.ServerValue.TIMESTAMP
+          }).then(() => {
+            chatInput.value = "";
+            if (chatStatus) chatStatus.textContent = "Mensaje enviado.";
+          }).catch(error => {
+            if (chatStatus) chatStatus.textContent = "No se pudo enviar el mensaje. Revisa el acceso privado de Firebase.";
+            console.error("Karen private chat send:", error);
+          }).finally(() => {
+            if (sendButton) sendButton.disabled = !chatStarted;
+          });
+        });
+      }
+
       const presenceRoot = db.ref("eliza/presence");
       ownRef = presenceRoot.child(ownUid).child(ownSessionId);
       const connectedRef = db.ref(".info/connected");
@@ -332,11 +652,11 @@
         const event = snapshot.val() || {};
         const createdAt = Number(event.createdAt || 0);
         if (createdAt && createdAt < listenerStartedAt - 15000) return;
-        if (event.action === "enter") dispatchRemote("enter");
-        else if (event.action === "leave") dispatchRemote("leave");
+        if (event.action === "enter") dispatchRemote("enter", "", event.sender || "Karen");
+        else if (event.action === "leave") dispatchRemote("leave", "", event.sender || "Karen");
         else if (event.action === "peek") {
           window.dispatchEvent(new CustomEvent("eliza:remote-peek", {
-            detail: { kind: event.kind, visible: event.visible === true }
+            detail: { kind: event.kind, visible: event.visible === true, sender: event.sender || "Karen" }
           }));
         }
         else if (event.action === "navigate" && ["inicio", "detalles", "asistencia", "extras", "ingredientes"].includes(event.section)) {
@@ -345,7 +665,7 @@
         else if (event.action === "list" && ["movie", "music"].includes(event.kind)) {
           window.dispatchEvent(new CustomEvent("eliza:remote-list", { detail: { kind: event.kind, visible: event.visible === true } }));
         }
-        else if (actionNames.has(event.action)) dispatchRemote(event.action, event.message || "");
+        else if (actionNames.has(event.action)) dispatchRemote(event.action, event.message || "", event.sender || "Karen");
         // El historial se limpia después de reproducir para no repetir reacciones al recargar.
         snapshot.ref.remove().catch(error => console.warn("No se pudo limpiar la reacción:", error));
       }, error => console.error("Karen incoming reactions:", error));
@@ -355,6 +675,7 @@
         if (remoteMode && selectedPath) {
           const targetExists = snapshot.hasChild(selectedPath);
           if (targetExists) {
+            clearTargetReconnectTimer();
             window.ELIZA_REMOTE_MODE = true;
             enterButton.hidden = true;
             if (exitButton) exitButton.hidden = false;
@@ -362,8 +683,7 @@
             selectedEl.textContent = `Conectada a: ${selectedLabel || "la sesión elegida"}.`;
             remoteStatus.textContent = `Karen sigue dentro de: ${selectedLabel || "esta sesión"}.`;
           } else {
-            leaveRemoteSession();
-            selectedEl.textContent = "La sesión elegida se desconectó. Elige otra.";
+            scheduleTargetReconnectCheck();
           }
         }
       }, error => {
