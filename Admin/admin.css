@@ -414,31 +414,26 @@ html.theme-dark .assignment-lock { background:#203b30; border-color:#729786; col
 html.theme-dark .assignment-lock.is-locked { background:#8eaa91; border-color:#8eaa91; color:#10251e; }
 
 
-/* v62 — más espacio horizontal para el panel y la tabla de ingredientes. */
-.admin-page-main {
-  max-width: 1320px !important;
-}
-.admin-content {
-  width: 100%;
-  max-width: 1080px;
-  margin: 22px auto 0;
-}
-.admin-table-wrap {
-  width: 100%;
+/* v63 — ampliar ligeramente solo la tabla de ingredientes. */
+#admin-workspace .admin-table-wrap {
+  width: calc(100% + 40px);
+  margin-left: -20px;
   overflow-x: auto;
 }
-.admin-table {
+#admin-workspace .admin-table {
   width: 100%;
-  min-width: 760px;
+  min-width: 560px;
   table-layout: auto;
 }
-.admin-table th:last-child,
-.admin-table td:last-child {
-  width: 120px;
-  min-width: 120px;
+#admin-workspace .admin-table th:last-child,
+#admin-workspace .admin-table td:last-child {
+  width: 105px;
+  min-width: 105px;
   white-space: nowrap;
 }
-@media (max-width: 700px) {
-  .admin-page-main { max-width: 100% !important; }
-  .admin-content { width: 100%; }
+@media (max-width: 650px) {
+  #admin-workspace .admin-table-wrap {
+    width: 100%;
+    margin-left: 0;
+  }
 }
