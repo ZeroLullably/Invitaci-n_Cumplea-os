@@ -261,3 +261,62 @@ nav a:hover .eliza-nav-face,nav a:focus-visible .eliza-nav-face { transform:rota
   #eliza-mascot-reaction-image { max-height: 25vh; }
   #eliza-mascot-reaction-message { font-size: 12px; padding: 4px 6px; }
 }
+
+/* Tema oscuro: el módulo completo de Karen acompaña el modo seleccionado. */
+html.theme-dark #eliza-toggle,
+html.theme-dark #eliza-speech,
+html.theme-dark #eliza-login,
+html.theme-dark #eliza-controls,
+html.theme-dark #eliza-showcase-speech,
+html.theme-dark #eliza-peek-message,
+html.theme-dark #eliza-chat,
+html.theme-dark #eliza-chat-list.eliza-chat-display,
+html.theme-dark .visitor-name-card {
+  background:rgba(12,27,21,.97) !important;
+  color:#f5f3ed !important;
+  border-color:#527465 !important;
+  box-shadow:0 5px 18px rgba(0,0,0,.48) !important;
+}
+html.theme-dark #eliza-login label,
+html.theme-dark .eliza-panel-title,
+html.theme-dark .eliza-presence-heading,
+html.theme-dark #eliza-presence-status,
+html.theme-dark #eliza-presence-selected,
+html.theme-dark .eliza-custom-label,
+html.theme-dark .eliza-message-row span,
+html.theme-dark .eliza-chat-empty,
+html.theme-dark .eliza-chat-status,
+html.theme-dark .eliza-chat-message strong,
+html.theme-dark .visitor-name-card p,
+html.theme-dark .visitor-name-card label {
+  color:#f0eee5 !important;
+}
+html.theme-dark #eliza-widget button,
+html.theme-dark #eliza-code,
+html.theme-dark #eliza-message-input,
+html.theme-dark #eliza-chat-input,
+html.theme-dark .visitor-name-card input,
+html.theme-dark .visitor-name-card button {
+  background:linear-gradient(145deg,#29483d,#142820) !important;
+  color:#fff !important;
+  border-color:#729786 !important;
+}
+html.theme-dark #eliza-widget button:disabled { opacity:.55; }
+html.theme-dark .eliza-chat-message {
+  background:#172b23 !important;
+  color:#f5f3ed !important;
+  border-color:#456354 !important;
+}
+html.theme-dark .eliza-chat-message p,
+html.theme-dark .eliza-presence-item,
+html.theme-dark #eliza-message-input::placeholder,
+html.theme-dark #eliza-chat-input::placeholder,
+html.theme-dark #eliza-code::placeholder {
+  color:#eeeae0 !important;
+}
+html.theme-dark #eliza-presence,
+html.theme-dark #eliza-custom-message { border-color:#456354 !important; }
+html.theme-dark .visitor-name-gate { background:rgba(0,0,0,.72) !important; }
+html.theme-dark #eliza-showcase-character,
+html.theme-dark #eliza-character,
+html.theme-dark #eliza-peek-character { filter:drop-shadow(0 6px 9px rgba(0,0,0,.55)); }

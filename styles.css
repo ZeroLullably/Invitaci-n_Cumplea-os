@@ -927,3 +927,44 @@ html.theme-dark .personalization-toggle, html.theme-dark .personalization-option
   .personalization-widget { right:9px; bottom:9px; }
   .personalization-toggle, .personalization-option { font-size:15px; min-height:39px; padding:8px 13px; }
 }
+
+
+/* Ajustes finales de fondos y marco del título (v52). */
+/* Se elimina por completo el arco verde superior del marco de cumpleaños. */
+html body .title-frame::before {
+  content:none !important;
+  display:none !important;
+}
+html body .title-frame {
+  padding-top:28px !important;
+}
+@media (max-width:650px) {
+  html body .title-frame { padding-top:22px !important; }
+}
+
+/* Los fondos recorren el documento al desplazarse, en lugar de quedarse
+   limitados al alto de la ventana. */
+html:not(.theme-dark) body,
+html.theme-dark body {
+  background-size:100% auto !important;
+  background-position:center top !important;
+  background-attachment:scroll !important;
+  background-repeat:repeat-y !important;
+}
+
+/* Recupera el panel beige translúcido que da contraste al texto en modo claro,
+   sin ocultar por completo la ilustración del fondo. */
+html:not(.theme-dark) .page-content {
+  background:rgba(255,250,238,.80) !important;
+  border:1px solid rgba(221,199,141,.62) !important;
+  box-shadow:0 8px 28px rgba(92,82,53,.12), inset 0 1px 0 rgba(255,255,255,.72) !important;
+  backdrop-filter:blur(1.5px) !important;
+  -webkit-backdrop-filter:blur(1.5px) !important;
+}
+html.theme-dark .page-content {
+  background:rgba(5,15,11,.34) !important;
+  border:1px solid rgba(82,116,101,.30) !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.16) !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}

@@ -130,3 +130,73 @@ html.theme-dark .admin-panel input, html.theme-dark .admin-panel textarea {
 .admin-workspace-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .admin-workspace-heading h3 { margin-top:0; }
 #admin-logout { flex:none; }
+
+/* Separación correcta de superficies del panel de administración.
+   El contenedor exterior es plano; la ilustración de Panel queda detrás
+   del espacio de trabajo, con un velo de color según el tema. */
+.admin-page {
+  background-color:#f8f5df !important;
+  background-image:url('../assets/images/tema-fondo-claro.jpg') !important;
+  background-size:100% auto !important;
+  background-position:center top !important;
+  background-repeat:repeat-y !important;
+  background-attachment:scroll !important;
+}
+.admin-page-main {
+  background:#fffaf0 !important;
+  background-image:none !important;
+  color:#34472b !important;
+  border:1px solid rgba(221,199,141,.78) !important;
+  box-shadow:0 8px 28px rgba(70,60,40,.14) !important;
+}
+#admin-workspace {
+  background-color:#fffaf0 !important;
+  background-image:linear-gradient(rgba(255,250,238,.80),rgba(255,250,238,.80)),url('../assets/images/tema-panel-claro.jpg') !important;
+  background-size:cover !important;
+  background-position:center top !important;
+  background-repeat:no-repeat !important;
+  border:1px solid #ddc78d !important;
+  color:#34472b !important;
+}
+html.theme-dark .admin-page {
+  background-color:#080b09 !important;
+  background-image:url('../assets/images/tema-fondo-oscuro.jpg') !important;
+  background-size:100% auto !important;
+  background-position:center top !important;
+  background-repeat:repeat-y !important;
+  background-attachment:scroll !important;
+}
+html.theme-dark .admin-page-main {
+  background:#0d1b16 !important;
+  background-image:none !important;
+  color:#f5f3ed !important;
+  border-color:#527465 !important;
+}
+html.theme-dark #admin-workspace {
+  background-color:#0b1712 !important;
+  background-image:linear-gradient(rgba(5,15,11,.82),rgba(5,15,11,.82)),url('../assets/images/tema-panel-oscuro.jpg') !important;
+  background-size:cover !important;
+  background-position:center top !important;
+  background-repeat:no-repeat !important;
+  border-color:#527465 !important;
+  color:#f5f3ed !important;
+}
+html.theme-dark .admin-workspace-heading h3,
+html.theme-dark #admin-workspace p,
+html.theme-dark #admin-workspace label,
+html.theme-dark #admin-workspace th,
+html.theme-dark #admin-workspace td,
+html.theme-dark #admin-workspace h3,
+html.theme-dark #admin-workspace h4,
+html.theme-dark .admin-page-header a {
+  color:#f5f3ed !important;
+}
+html.theme-dark #admin-workspace .admin-settings,
+html.theme-dark #admin-workspace .allergy-reference,
+html.theme-dark #admin-workspace .assignment-preview {
+  background:rgba(10,25,19,.94) !important;
+  color:#f5f3ed !important;
+  border-color:#527465 !important;
+}
+html.theme-dark #admin-workspace .admin-table th { background:#29483d !important; }
+html.theme-dark #admin-workspace .admin-table td { background:#142820 !important; }
