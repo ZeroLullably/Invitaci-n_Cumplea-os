@@ -8,7 +8,7 @@
     const target = new URL(url, location.href);
     if (target.origin !== location.origin) return;
     try {
-      const response = await fetch(target.href, { credentials: 'same-origin' });
+      const response = await fetch(target.href, { credentials: 'same-origin', cache: 'no-store' });
       if (!response.ok) throw new Error('No se pudo cargar la sección.');
       const html = await response.text();
       const nextDoc = new DOMParser().parseFromString(html, 'text/html');
@@ -47,8 +47,11 @@
       if (push) history.pushState({ spa: true }, '', target.href);
       window.scrollTo(0, 0);
     } catch (error) {
-      console.warn('Navegación interna no disponible; se usará navegación normal.', error);
-      location.href = target.href;
+      // No se fuerza una navegación completa: hacerlo destruiría el elemento
+      // Audio persistente y detendría la música. Se conserva la sección actual.
+      console.error('No se pudo cambiar de sección sin recargar la página.', error);
+      const status = document.getElementById('navigation-status');
+      if (status) status.textContent = 'No se pudo cargar esta sección. Inténtalo de nuevo.';
     }
   }
   document.addEventListener('click', event => {
