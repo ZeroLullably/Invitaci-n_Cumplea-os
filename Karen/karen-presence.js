@@ -26,16 +26,21 @@
     "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js",
     "https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"
   ];
+  const scriptLoadPromises = new Map();
   function loadScript(url) {
-    return new Promise((resolve, reject) => {
+    if (scriptLoadPromises.has(url)) return scriptLoadPromises.get(url);
+    const promise = new Promise((resolve, reject) => {
       const existing = [...document.scripts].find(s => s.src === url);
-      if (existing) { resolve(); return; }
-      const script = document.createElement("script");
-      script.src = url;
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("No se pudo cargar Firebase."));
-      document.head.appendChild(script);
+      if (existing && existing.dataset.loaded === "1") { resolve(); return; }
+      const script = existing || document.createElement("script");
+      const onLoad = () => { script.dataset.loaded = "1"; resolve(); };
+      const onError = () => reject(new Error("No se pudo cargar Firebase: " + url));
+      script.addEventListener("load", onLoad, { once: true });
+      script.addEventListener("error", onError, { once: true });
+      if (!existing) { script.src = url; document.head.appendChild(script); }
     });
+    scriptLoadPromises.set(url, promise);
+    return promise;
   }
   function getSessionId() {
     const key = "eliza-presence-session";
@@ -72,6 +77,16 @@
         sessionStorage.getItem("eliza-unlocked") === "1" ||
         sessionStorage.getItem("eliza-mascot-unlocked") === "1";
     } catch (_) { return false; }
+  }
+
+  function unlockedControllerMascots() {
+    const mascots = [];
+    try {
+      if (sessionStorage.getItem("karen-unlocked") === "1") mascots.push("Karen");
+      if (sessionStorage.getItem("eliza-unlocked") === "1" ||
+          sessionStorage.getItem("eliza-mascot-unlocked") === "1") mascots.push("Eliza");
+    } catch (_) {}
+    return mascots.length ? mascots : ["Karen"];
   }
 
   function currentControllerMascot() {
@@ -337,8 +352,8 @@
       enterButton.hidden = true;
       if (exitButton) exitButton.hidden = false;
       if (customMessageBox) customMessageBox.hidden = false;
-      remoteStatus.textContent = `Karen está visitando: ${selectedLabel}.`;
-      if (typeof window.elizaSay === "function") window.elizaSay("¡Ya me colé! Ahora puedo hacer travesuras aquí.");
+      remoteStatus.textContent = `${currentControllerMascot()} está visitando: ${selectedLabel}.`;
+      if (typeof window.elizaSay === "function") window.elizaSay(`¡${currentControllerMascot()} ya se coló! Ahora puede hacer travesuras aquí.`);
     }).catch(error => {
       remoteStatus.textContent = "No se pudo entrar. Revisa las reglas de Firebase.";
       console.error("Karen remote enter:", error);
@@ -387,7 +402,7 @@
           const controllers = { ...(access.controllers || {}) };
           const roles = { ...(access.controllerRoles || {}) };
           const userRoles = { ...(roles[ownUid] || {}) };
-          userRoles[currentControllerMascot()] = true;
+          unlockedControllerMascots().forEach(mascot => { userRoles[mascot] = true; });
           roles[ownUid] = userRoles;
           controllers[ownUid] = true;
           return {
@@ -410,14 +425,10 @@
           const access = current;
           const controllers = { ...(access.controllers || {}) };
           const roles = { ...(access.controllerRoles || {}) };
-          const userRoles = { ...(roles[ownUid] || {}) };
-          delete userRoles[currentControllerMascot()];
-          if (Object.keys(userRoles).length) {
-            roles[ownUid] = userRoles;
-          } else {
-            delete roles[ownUid];
-            delete controllers[ownUid];
-          }
+          // Al salir de la conexión se retiran únicamente los roles de esta
+          // cuenta controladora; los demás UID conservan sus permisos.
+          delete roles[ownUid];
+          delete controllers[ownUid];
           const active = Object.keys(controllers).length > 0;
           return {
             ...access,

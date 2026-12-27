@@ -375,7 +375,10 @@
     setFace("sparkle", elizaMode
       ? "¡Llegó la intrusa! Eliza está lista para hacer travesuras."
       : "¡Holiii! ¡Ahora sí, vamos a hacer travesuras!");
-    if (elizaMode) showElizaReaction("1", "¡Llegó Eliza!", null, 3200);
+    if (elizaMode) {
+      try { showElizaReaction("1", "¡Llegó Eliza!", null, 3200); }
+      catch (error) { console.warn("No se pudo mostrar la reacción inicial de Eliza:", error); }
+    }
   }
 
   function setOpen(next) {
@@ -438,8 +441,9 @@
 
     if (enteredCode === ACCESS_CODE) {
       try {
+        // Los permisos de Karen y Eliza son independientes. Solo cambia
+        // cuál de las dos está seleccionada para este panel.
         sessionStorage.setItem("karen-unlocked", "1");
-        sessionStorage.removeItem("eliza-unlocked");
         sessionStorage.removeItem("eliza-mascot-unlocked");
       } catch (_) {}
       window.ELIZA_CONTROLLER_MASCOT = "Karen";
@@ -453,9 +457,10 @@
 
     if (enteredCode === ELIZA_ACCESS_CODE) {
       try {
+        // Guardamos tanto el permiso de Eliza como la selección actual.
+        // No se elimina el permiso de Karen: ambas pueden coexistir.
+        sessionStorage.setItem("eliza-unlocked", "1");
         sessionStorage.setItem("eliza-mascot-unlocked", "1");
-        sessionStorage.removeItem("karen-unlocked");
-        sessionStorage.removeItem("eliza-unlocked");
       } catch (_) {}
       window.ELIZA_CONTROLLER_MASCOT = "Eliza";
       window.dispatchEvent(new CustomEvent("eliza:controller-unlocked", { detail: { mascot: "Eliza" } }));
