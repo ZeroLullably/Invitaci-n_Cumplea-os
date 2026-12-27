@@ -399,3 +399,16 @@ html:not(.theme-dark) body.admin-page {
   background-repeat: repeat-y !important;
   background-attachment: scroll !important;
 }
+
+
+/* Fijar asignaciones del sorteo de ingredientes. */
+.assignment-lock {
+  border:1px solid #8b9a68; border-radius:999px; padding:6px 11px;
+  background:#edf1dc; color:#34472b; font:inherit; font-size:12px;
+  font-weight:600; cursor:pointer; white-space:nowrap;
+}
+.assignment-lock.is-locked { background:#344f3d; border-color:#344f3d; color:#fff; }
+.admin-table td:last-child { width:1%; white-space:nowrap; }
+.admin-table tr.assignment-is-locked td:first-child { font-weight:700; }
+html.theme-dark .assignment-lock { background:#203b30; border-color:#729786; color:#f5f3ed; }
+html.theme-dark .assignment-lock.is-locked { background:#8eaa91; border-color:#8eaa91; color:#10251e; }
