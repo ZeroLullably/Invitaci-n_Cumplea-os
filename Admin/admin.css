@@ -200,3 +200,52 @@ html.theme-dark #admin-workspace .assignment-preview {
 }
 html.theme-dark #admin-workspace .admin-table th { background:#29483d !important; }
 html.theme-dark #admin-workspace .admin-table td { background:#142820 !important; }
+
+
+/* v54: separar el fondo exterior plano del panel ilustrado de trabajo. */
+.admin-page {
+  min-height:100vh !important;
+  background-color:#f8f5df !important;
+  background-image:url('../assets/images/tema-fondo-claro.jpg') !important;
+  background-size:100% auto !important;
+  background-position:center top !important;
+  background-repeat:repeat-y !important;
+  background-attachment:scroll !important;
+}
+.admin-page-main {
+  background-color:#fffaf0 !important;
+  background-image:none !important;
+  color:#34472b !important;
+  border:1px solid rgba(221,199,141,.78) !important;
+}
+#admin-workspace {
+  background-color:#fffaf0 !important;
+  background-image:linear-gradient(rgba(255,250,238,.78),rgba(255,250,238,.78)),url('../assets/images/tema-panel-claro.jpg') !important;
+  background-size:cover !important;
+  background-position:center top !important;
+  background-repeat:no-repeat !important;
+  color:#34472b !important;
+}
+html.theme-dark .admin-page {
+  background-color:#080b09 !important;
+  background-image:url('../assets/images/tema-fondo-oscuro.jpg') !important;
+  background-size:100% auto !important;
+  background-position:center top !important;
+  background-repeat:repeat-y !important;
+  background-attachment:scroll !important;
+}
+html.theme-dark .admin-page-main {
+  background-color:#0b1712 !important;
+  background-image:none !important;
+  color:#f5f3ed !important;
+  border-color:#527465 !important;
+}
+html.theme-dark #admin-workspace {
+  background-color:#0b1712 !important;
+  background-image:linear-gradient(rgba(5,15,11,.78),rgba(5,15,11,.78)),url('../assets/images/tema-panel-oscuro.jpg') !important;
+  background-size:cover !important;
+  background-position:center top !important;
+  background-repeat:no-repeat !important;
+  color:#f5f3ed !important;
+  border-color:#527465 !important;
+}

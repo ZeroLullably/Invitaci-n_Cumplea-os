@@ -6,7 +6,14 @@
   const base = new URL("./", document.currentScript.src);
   // karen.js siempre vive en /Karen/, así que su carpeta padre es la raíz del sitio.
   const siteRoot = new URL("../", base);
-  const expression = name => new URL(`assets/expressions/${name}.png`, base).href;
+  const expression = name => {
+    const aliases = { crying: "criying", embarrassed: "embarased" };
+    const file = aliases[name] || name;
+    const folder = document.documentElement.classList.contains("theme-dark")
+      ? "assets/expressions-dark"
+      : "assets/expressions";
+    return new URL(`${folder}/${file}.png`, base).href;
+  };
   const navFaces = {
     "inicio": { face: "welcome", message: "¡Bienvenida!" },
     "detalles": { face: "details", message: "¿Ya revisaste todos los detalles?" },
@@ -137,6 +144,23 @@
       </form>
     </div>`;
   document.body.appendChild(widget);
+
+  // Al cambiar de tema, actualiza también las expresiones que ya están visibles.
+  // Así no es necesario recargar la página para ver las ilustraciones oscuras.
+  function refreshKarenExpressions() {
+    widget.querySelectorAll('img').forEach(img => {
+      const match = img.src.match(/\/([^/]+)\.png(?:[?#].*)?$/);
+      if (!match) return;
+      const known = new Set([
+        "angry", "content", "criying", "curious", "details", "embarased",
+        "extras", "greet", "ingredients", "laugh", "laughing", "mischievous",
+        "movie", "music", "shy", "sparkle", "surprised", "tease", "thinking", "welcome"
+      ]);
+      if (known.has(match[1])) img.src = expression(match[1]);
+    });
+  }
+  const themeObserver = new MutationObserver(() => refreshKarenExpressions());
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
   // El nombre se solicita al abrir o recargar una página, pero no al navegar
   // entre las secciones mediante los enlaces internos.

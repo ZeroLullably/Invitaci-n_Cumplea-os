@@ -968,3 +968,63 @@ html.theme-dark .page-content {
   backdrop-filter:none !important;
   -webkit-backdrop-filter:none !important;
 }
+
+
+/* Ajustes visuales v54: paneles de lectura y estados legibles en ambos temas. */
+html body .hero { padding-top: 62px; }
+@media (max-width:650px) {
+  html body .hero { padding-top: 30px; }
+}
+
+/* Los cuadros de estado conservan el beige en claro y pasan a verde profundo en oscuro. */
+html:not(.theme-dark) .movie-card,
+html:not(.theme-dark) .movie-status,
+html:not(.theme-dark) .ingredient-card,
+html:not(.theme-dark) #ingredient-result {
+  background-color:rgba(255,250,238,.92) !important;
+  color:#34472b !important;
+}
+html:not(.theme-dark) .movie-status,
+html:not(.theme-dark) #ingredient-result {
+  border:1px solid #ddc78d !important;
+}
+html.theme-dark .movie-card,
+html.theme-dark .music-card,
+html.theme-dark .movie-list-panel,
+html.theme-dark .movie-status,
+html.theme-dark .movie-list-empty,
+html.theme-dark .ingredient-card,
+html.theme-dark #ingredient-result {
+  background:#0b1712 !important;
+  background-image:none !important;
+  color:#f5f3ed !important;
+  border-color:#527465 !important;
+  box-shadow:0 5px 18px rgba(0,0,0,.34) !important;
+}
+html.theme-dark .movie-status *,
+html.theme-dark #ingredient-result *,
+html.theme-dark .movie-list-panel *,
+html.theme-dark .movie-card label,
+html.theme-dark .music-link-note {
+  color:#f5f3ed !important;
+}
+html.theme-dark .movie-list-panel h3,
+html.theme-dark .movie-list-note { color:#f5f3ed !important; }
+html.theme-dark .movie-list-table th {
+  background:#29483d !important;
+  color:#fff !important;
+}
+html.theme-dark .movie-list-table td {
+  background:#10251e !important;
+  color:#f5f3ed !important;
+  border-color:#355447 !important;
+}
+html.theme-dark .movie-card input,
+html.theme-dark .movie-card select,
+html.theme-dark #ingredient-result,
+html.theme-dark .ingredient-card select {
+  background:#10251e !important;
+  color:#fff !important;
+  border-color:#729786 !important;
+}
+html.theme-dark .movie-card input::placeholder { color:#cbd5cf !important; }
