@@ -267,21 +267,121 @@ html.theme-dark .admin-workspace-heading {
 }
 
 
-/* v59 — fondo del administrador: Panel modo claro con filtro beige */
-html:not(.theme-dark) body.admin-page,
-html:not(.theme-dark) .admin-page {
+/* v60 — fondo ilustrado exterior y superficies interiores planas.
+   Claro: Panel modo claro con velo beige.
+   Oscuro: conserva el fondo y los colores que funcionaban en v58. */
+.admin-page {
+  min-height: 100vh !important;
+  padding: 24px 14px 60px !important;
   background-color: #e9e5cf !important;
   background-image:
     linear-gradient(rgba(247, 242, 220, .70), rgba(247, 242, 220, .70)),
     url('../assets/images/tema-panel-claro.jpg') !important;
-  background-size: 100% auto !important;
+  background-size: cover !important;
   background-position: center top !important;
   background-repeat: repeat-y !important;
   background-attachment: scroll !important;
 }
 
-/* Mantener la superficie del panel de administración en color crema plano. */
-html:not(.theme-dark) .admin-page-main {
+.admin-page-main {
+  max-width: 980px !important;
+  margin: 0 auto !important;
+  padding: 22px clamp(14px, 3vw, 32px) 42px !important;
   background: #fffaf0 !important;
   background-image: none !important;
+  border: 1px solid #ddc78d !important;
+  border-radius: 22px !important;
+  color: #34472b !important;
+  box-shadow: 0 8px 28px rgba(70, 60, 40, .14) !important;
+}
+
+#admin-workspace {
+  background: #fffaf0 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #34472b !important;
+}
+
+.admin-workspace-heading {
+  background: #fffaf0 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5d9b8 !important;
+  border-radius: 0 !important;
+  padding: 10px 0 14px !important;
+  margin: 0 0 14px !important;
+}
+
+#admin-workspace .admin-settings,
+#admin-workspace .allergy-reference,
+#admin-workspace .assignment-preview {
+  background: #fffdf7 !important;
+  background-image: none !important;
+  border: 1px solid #e5d9b8 !important;
+  color: #34472b !important;
+}
+
+html.theme-dark .admin-page {
+  background-color: #080b09 !important;
+  background-image: url('../assets/images/tema-panel-oscuro.jpg') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: repeat-y !important;
+  background-attachment: scroll !important;
+}
+
+html.theme-dark .admin-page-main {
+  background: #0b1712 !important;
+  background-image: none !important;
+  border-color: #527465 !important;
+  color: #f5f3ed !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .42) !important;
+}
+
+html.theme-dark #admin-workspace {
+  background: #0b1712 !important;
+  background-image: none !important;
+  color: #f5f3ed !important;
+}
+
+html.theme-dark .admin-workspace-heading {
+  background: #0b1712 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid #355447 !important;
+  color: #f5f3ed !important;
+}
+
+html.theme-dark #admin-workspace .admin-settings,
+html.theme-dark #admin-workspace .allergy-reference,
+html.theme-dark #admin-workspace .assignment-preview {
+  background: #10251e !important;
+  background-image: none !important;
+  border-color: #527465 !important;
+  color: #f5f3ed !important;
+}
+
+html.theme-dark #admin-workspace p,
+html.theme-dark #admin-workspace label,
+html.theme-dark #admin-workspace h3,
+html.theme-dark #admin-workspace h4,
+html.theme-dark #admin-workspace th,
+html.theme-dark #admin-workspace td,
+html.theme-dark .admin-page-header a,
+html.theme-dark .admin-page-header h1,
+html.theme-dark .admin-workspace-heading h3 {
+  color: #f5f3ed !important;
+}
+
+@media (max-width: 650px) {
+  .admin-page-main {
+    padding: 18px 12px 30px !important;
+    border-radius: 16px !important;
+  }
+  #admin-workspace {
+    padding: 12px !important;
+    border-radius: 14px !important;
+  }
 }
