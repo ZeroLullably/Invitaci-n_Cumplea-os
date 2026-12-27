@@ -39,6 +39,19 @@
     document.getElementById('personalization-mode').addEventListener('click', () => {
       applyTheme(root.classList.contains('theme-dark') ? 'light' : 'dark');
     });
+    document.addEventListener('click', (event) => {
+      if (!widget.contains(event.target) && !options.hidden) {
+        options.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !options.hidden) {
+        options.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+      }
+    });
     applyTheme(root.classList.contains('theme-dark') ? 'dark' : 'light');
   }
 
