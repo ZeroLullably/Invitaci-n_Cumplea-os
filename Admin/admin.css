@@ -385,111 +385,89 @@ html.theme-dark #admin-workspace select {
 }
 
 
-/* v57 — composición definitiva del panel de organización.
-   La imagen pertenece únicamente al fondo exterior; el contenido es plano. */
-
-/* Fondo exterior: ilustración Panel con velo de color del tema. */
-.admin-page-main {
-  background-color: #f7f0dc !important;
-  background-image:
-    linear-gradient(rgba(248, 242, 222, .76), rgba(248, 242, 222, .76)),
-    url('../assets/images/tema-panel-claro.jpg') !important;
+/* v58 — fondo ilustrado exterior y paneles interiores completamente planos */
+.admin-page {
+  min-height: 100vh !important;
+  padding: 24px 14px 60px !important;
+  background-color: #f8f5df !important;
+  background-image: url('../assets/images/tema-panel-claro.jpg') !important;
   background-size: cover !important;
   background-position: center top !important;
-  background-repeat: no-repeat !important;
-  border: 1px solid rgba(221, 199, 141, .82) !important;
-  color: #34472b !important;
+  background-repeat: repeat-y !important;
+  background-attachment: scroll !important;
 }
 
-/* Tarjeta central completamente plana. */
-#admin-workspace,
-#admin-workspace.admin-panel {
+.admin-page-main {
+  max-width: 980px !important;
+  margin: 0 auto !important;
+  padding: 22px clamp(14px, 3vw, 32px) 42px !important;
   background: #fffaf0 !important;
   background-image: none !important;
   border: 1px solid #ddc78d !important;
-  border-radius: 18px !important;
+  border-radius: 22px !important;
   color: #34472b !important;
-  box-shadow: 0 5px 18px rgba(70, 60, 40, .10) !important;
+  box-shadow: 0 8px 28px rgba(70, 60, 40, .14) !important;
 }
 
-/* El título forma parte de la tarjeta; no lleva una segunda tarjeta. */
-#admin-workspace .admin-workspace-heading {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  margin: 0 0 14px !important;
-  padding: 0 0 12px !important;
-  background: transparent !important;
+#admin-workspace {
+  background: #fffaf0 !important;
   background-image: none !important;
   border: 0 !important;
-  border-bottom: 1px solid rgba(221, 199, 141, .55) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  color: #34472b !important;
 }
 
-#admin-workspace .admin-workspace-heading h3 {
-  margin: 0 !important;
-  text-align: left !important;
+.admin-workspace-heading {
+  background: #fffaf0 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5d9b8 !important;
+  border-radius: 0 !important;
+  padding: 10px 0 14px !important;
+  margin: 0 0 14px !important;
 }
 
-/* Secciones y referencias con un color uniforme, sin imágenes ni transparencias. */
-#admin-workspace > .admin-settings,
-#admin-workspace > .allergy-reference,
-#admin-workspace > .assignment-preview,
 #admin-workspace .admin-settings,
 #admin-workspace .allergy-reference,
 #admin-workspace .assignment-preview {
   background: #fffdf7 !important;
   background-image: none !important;
-  border: 1px solid #e2d4ad !important;
-  color: #34472b !important;
-  box-shadow: none !important;
-}
-
-#admin-workspace p,
-#admin-workspace label,
-#admin-workspace h3,
-#admin-workspace h4,
-#admin-workspace th,
-#admin-workspace td,
-.admin-page-header a,
-.admin-page-header h1 {
+  border: 1px solid #e5d9b8 !important;
   color: #34472b !important;
 }
 
-/* Modo oscuro: misma composición, con la paleta verde del sitio. */
-html.theme-dark .admin-page-main {
-  background-color: #10251b !important;
-  background-image:
-    linear-gradient(rgba(8, 25, 18, .78), rgba(8, 25, 18, .78)),
-    url('../assets/images/tema-panel-oscuro.jpg') !important;
+html.theme-dark .admin-page {
+  background-color: #080b09 !important;
+  background-image: url('../assets/images/tema-panel-oscuro.jpg') !important;
   background-size: cover !important;
   background-position: center top !important;
-  background-repeat: no-repeat !important;
-  border-color: #527465 !important;
-  color: #f5f3ed !important;
+  background-repeat: repeat-y !important;
+  background-attachment: scroll !important;
 }
 
-html.theme-dark #admin-workspace,
-html.theme-dark #admin-workspace.admin-panel {
-  background: #0d1b16 !important;
+html.theme-dark .admin-page-main {
+  background: #0b1712 !important;
   background-image: none !important;
   border-color: #527465 !important;
   color: #f5f3ed !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .42) !important;
 }
 
-html.theme-dark #admin-workspace .admin-workspace-heading {
-  background: transparent !important;
+html.theme-dark #admin-workspace {
+  background: #0b1712 !important;
+  background-image: none !important;
+  color: #f5f3ed !important;
+}
+
+html.theme-dark .admin-workspace-heading {
+  background: #0b1712 !important;
   background-image: none !important;
   border: 0 !important;
-  border-bottom: 1px solid rgba(82, 116, 101, .65) !important;
+  border-bottom: 1px solid #355447 !important;
   color: #f5f3ed !important;
 }
 
-html.theme-dark #admin-workspace > .admin-settings,
-html.theme-dark #admin-workspace > .allergy-reference,
-html.theme-dark #admin-workspace > .assignment-preview,
 html.theme-dark #admin-workspace .admin-settings,
 html.theme-dark #admin-workspace .allergy-reference,
 html.theme-dark #admin-workspace .assignment-preview {
@@ -497,7 +475,6 @@ html.theme-dark #admin-workspace .assignment-preview {
   background-image: none !important;
   border-color: #527465 !important;
   color: #f5f3ed !important;
-  box-shadow: none !important;
 }
 
 html.theme-dark #admin-workspace p,
@@ -507,21 +484,14 @@ html.theme-dark #admin-workspace h4,
 html.theme-dark #admin-workspace th,
 html.theme-dark #admin-workspace td,
 html.theme-dark .admin-page-header a,
-html.theme-dark .admin-page-header h1 {
+html.theme-dark .admin-page-header h1,
+html.theme-dark .admin-workspace-heading h3 {
   color: #f5f3ed !important;
 }
 
-html.theme-dark #admin-workspace input,
-html.theme-dark #admin-workspace textarea,
-html.theme-dark #admin-workspace select {
-  background: #0b1712 !important;
-  color: #f5f3ed !important;
-  border-color: #527465 !important;
-}
-
-html.theme-dark #admin-workspace .admin-table th {
-  background: #29483d !important;
-}
-html.theme-dark #admin-workspace .admin-table td {
-  background: #142820 !important;
+@media (max-width: 650px) {
+  .admin-page-main {
+    padding: 18px 12px 30px !important;
+    border-radius: 16px !important;
+  }
 }
