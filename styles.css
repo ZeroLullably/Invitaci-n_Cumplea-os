@@ -962,9 +962,10 @@ html:not(.theme-dark) .page-content {
   -webkit-backdrop-filter:blur(1.5px) !important;
 }
 html.theme-dark .page-content {
-  background:rgba(5,15,11,.34) !important;
-  border:1px solid rgba(82,116,101,.30) !important;
-  box-shadow:0 8px 28px rgba(0,0,0,.16) !important;
+  /* Marco de sección oscuro equivalente al panel beige del modo claro. */
+  background:rgba(7,22,16,.92) !important;
+  border:1px solid rgba(82,116,101,.72) !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.035) !important;
   backdrop-filter:none !important;
   -webkit-backdrop-filter:none !important;
 }

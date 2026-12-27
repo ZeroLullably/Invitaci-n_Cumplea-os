@@ -249,3 +249,19 @@ html.theme-dark #admin-workspace {
   color:#f5f3ed !important;
   border-color:#527465 !important;
 }
+
+
+/* v55: encabezado interno del panel con superficie de color plano.
+   Evita que la textura ilustrada del espacio de trabajo quede detrás del título. */
+.admin-workspace-heading {
+  background:#fffaf0 !important;
+  background-image:none !important;
+  border-radius:12px !important;
+  padding:10px 12px !important;
+  margin:-4px -4px 14px !important;
+}
+html.theme-dark .admin-workspace-heading {
+  background:#0b1712 !important;
+  background-image:none !important;
+  border:1px solid #527465 !important;
+}
