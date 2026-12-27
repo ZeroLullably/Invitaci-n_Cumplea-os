@@ -1,0 +1,18 @@
+/* Tipografías extraídas de la versión v46. */
+@font-face{font-family:'Aesthetic';src:url('./aesthetic_5.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap;}
+@font-face{font-family:'InviteAesthetic';src:url('./aesthetic_5.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap;}
+@font-face{font-family:'Apple Garamond';src:url('./apple_garamond_Light.ttf') format('truetype');font-style:normal;font-weight:300;font-display:swap;}
+@font-face{font-family:'Apple Garamond';src:url('./apple_garamond_Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap;}
+@font-face{font-family:'Apple Garamond';src:url('./apple_garamond_RegularItalic.ttf') format('truetype');font-style:italic;font-weight:400;font-display:swap;}
+@font-face{font-family:'Apple Garamond';src:url('./apple_garamond_Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap;}
+@font-face{font-family:'Apple Garamond';src:url('./apple_garamond_BoldItalic.ttf') format('truetype');font-style:italic;font-weight:700;font-display:swap;}
+@font-face{font-family:'Apple Garamond';src:url('./apple_garamond_LightItalic.ttf') format('truetype');font-style:italic;font-weight:300;font-display:swap;}
+@font-face{font-family:'InviteAppleGaramond';src:url('./apple_garamond_Light.ttf') format('truetype');font-style:normal;font-weight:300;font-display:swap;}
+@font-face{font-family:'InviteAppleGaramond';src:url('./apple_garamond_Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap;}
+@font-face{font-family:'InviteAppleGaramond';src:url('./apple_garamond_RegularItalic.ttf') format('truetype');font-style:italic;font-weight:400;font-display:swap;}
+@font-face{font-family:'InviteAppleGaramond';src:url('./apple_garamond_Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap;}
+@font-face{font-family:'InviteAppleGaramond';src:url('./apple_garamond_BoldItalic.ttf') format('truetype');font-style:italic;font-weight:700;font-display:swap;}
+@font-face{font-family:'InviteAppleGaramond';src:url('./apple_garamond_LightItalic.ttf') format('truetype');font-style:italic;font-weight:300;font-display:swap;}
+@font-face{font-family:'Western Choice';src:url('./western_choices.otf') format('opentype');font-style:normal;font-weight:400;font-display:swap;}
+@font-face{font-family:'JellykaSaintAndrew';src:url('./jellyka_saint_andrews_queen.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap;}
+@font-face{font-family:'InviteJellyka';src:url('./jellyka_saint_andrews_queen.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap;}
