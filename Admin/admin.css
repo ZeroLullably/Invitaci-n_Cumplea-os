@@ -385,3 +385,17 @@ html.theme-dark .admin-workspace-heading h3 {
     border-radius: 14px !important;
   }
 }
+
+
+/* v61 — el selector global del tema tiene mayor especificidad que .admin-page.
+   Este override asegura que el panel use su propio fondo ilustrado en modo claro. */
+html:not(.theme-dark) body.admin-page {
+  background-color: #e9e5cf !important;
+  background-image:
+    linear-gradient(rgba(247, 242, 220, .70), rgba(247, 242, 220, .70)),
+    url('../assets/images/tema-panel-claro.jpg') !important;
+  background-size: 100% auto !important;
+  background-position: center top !important;
+  background-repeat: repeat-y !important;
+  background-attachment: scroll !important;
+}
