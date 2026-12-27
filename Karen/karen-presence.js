@@ -66,6 +66,8 @@
   }
 
   let app, db, ownUid, ownSessionId, ownRef;
+  // Se comparte con el manejador del botón, que vive fuera del callback de autenticación.
+  let registerChatController = null;
   let visitorName = "";
   let selectedPath = "";
   let selectedLabel = "";
@@ -333,6 +335,14 @@
     if (parts.length !== 2) return;
     const [targetUid, targetSessionId] = parts;
     let failedStep = "registrar el acceso privado (chatAccess)";
+    if (!db || typeof registerChatController !== "function") {
+      remoteStatus.textContent = "Firebase todavía está inicializándose. Espera unos segundos e inténtalo de nuevo.";
+      console.warn("Karen remote enter: Firebase/chatAccess aún no está listo.", {
+        databaseReady: Boolean(db),
+        registerReady: typeof registerChatController === "function"
+      });
+      return;
+    }
     const eventRef = db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`).push();
     registerChatController(selectedPath).then(() => {
       failedStep = "enviar el aviso de entrada (reactions)";
@@ -401,7 +411,7 @@
         return db.ref(`eliza/chatAccess/${roomPath}`);
       }
 
-      function registerChatController(roomPath) {
+      registerChatController = function (roomPath) {
         const ref = accessRefFor(roomPath);
         return ref.transaction(current => {
           const access = current || {};
@@ -422,7 +432,7 @@
           if (!result.committed) throw new Error("No se pudo registrar el controlador del chat.");
           return result.snapshot;
         });
-      }
+      };
 
       function unregisterChatController(roomPath) {
         const ref = accessRefFor(roomPath);
