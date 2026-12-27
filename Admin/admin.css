@@ -383,3 +383,145 @@ html.theme-dark #admin-workspace select {
     border-radius: 14px !important;
   }
 }
+
+
+/* v57 — composición definitiva del panel de organización.
+   La imagen pertenece únicamente al fondo exterior; el contenido es plano. */
+
+/* Fondo exterior: ilustración Panel con velo de color del tema. */
+.admin-page-main {
+  background-color: #f7f0dc !important;
+  background-image:
+    linear-gradient(rgba(248, 242, 222, .76), rgba(248, 242, 222, .76)),
+    url('../assets/images/tema-panel-claro.jpg') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  border: 1px solid rgba(221, 199, 141, .82) !important;
+  color: #34472b !important;
+}
+
+/* Tarjeta central completamente plana. */
+#admin-workspace,
+#admin-workspace.admin-panel {
+  background: #fffaf0 !important;
+  background-image: none !important;
+  border: 1px solid #ddc78d !important;
+  border-radius: 18px !important;
+  color: #34472b !important;
+  box-shadow: 0 5px 18px rgba(70, 60, 40, .10) !important;
+}
+
+/* El título forma parte de la tarjeta; no lleva una segunda tarjeta. */
+#admin-workspace .admin-workspace-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin: 0 0 14px !important;
+  padding: 0 0 12px !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(221, 199, 141, .55) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+#admin-workspace .admin-workspace-heading h3 {
+  margin: 0 !important;
+  text-align: left !important;
+}
+
+/* Secciones y referencias con un color uniforme, sin imágenes ni transparencias. */
+#admin-workspace > .admin-settings,
+#admin-workspace > .allergy-reference,
+#admin-workspace > .assignment-preview,
+#admin-workspace .admin-settings,
+#admin-workspace .allergy-reference,
+#admin-workspace .assignment-preview {
+  background: #fffdf7 !important;
+  background-image: none !important;
+  border: 1px solid #e2d4ad !important;
+  color: #34472b !important;
+  box-shadow: none !important;
+}
+
+#admin-workspace p,
+#admin-workspace label,
+#admin-workspace h3,
+#admin-workspace h4,
+#admin-workspace th,
+#admin-workspace td,
+.admin-page-header a,
+.admin-page-header h1 {
+  color: #34472b !important;
+}
+
+/* Modo oscuro: misma composición, con la paleta verde del sitio. */
+html.theme-dark .admin-page-main {
+  background-color: #10251b !important;
+  background-image:
+    linear-gradient(rgba(8, 25, 18, .78), rgba(8, 25, 18, .78)),
+    url('../assets/images/tema-panel-oscuro.jpg') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  border-color: #527465 !important;
+  color: #f5f3ed !important;
+}
+
+html.theme-dark #admin-workspace,
+html.theme-dark #admin-workspace.admin-panel {
+  background: #0d1b16 !important;
+  background-image: none !important;
+  border-color: #527465 !important;
+  color: #f5f3ed !important;
+}
+
+html.theme-dark #admin-workspace .admin-workspace-heading {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(82, 116, 101, .65) !important;
+  color: #f5f3ed !important;
+}
+
+html.theme-dark #admin-workspace > .admin-settings,
+html.theme-dark #admin-workspace > .allergy-reference,
+html.theme-dark #admin-workspace > .assignment-preview,
+html.theme-dark #admin-workspace .admin-settings,
+html.theme-dark #admin-workspace .allergy-reference,
+html.theme-dark #admin-workspace .assignment-preview {
+  background: #10251e !important;
+  background-image: none !important;
+  border-color: #527465 !important;
+  color: #f5f3ed !important;
+  box-shadow: none !important;
+}
+
+html.theme-dark #admin-workspace p,
+html.theme-dark #admin-workspace label,
+html.theme-dark #admin-workspace h3,
+html.theme-dark #admin-workspace h4,
+html.theme-dark #admin-workspace th,
+html.theme-dark #admin-workspace td,
+html.theme-dark .admin-page-header a,
+html.theme-dark .admin-page-header h1 {
+  color: #f5f3ed !important;
+}
+
+html.theme-dark #admin-workspace input,
+html.theme-dark #admin-workspace textarea,
+html.theme-dark #admin-workspace select {
+  background: #0b1712 !important;
+  color: #f5f3ed !important;
+  border-color: #527465 !important;
+}
+
+html.theme-dark #admin-workspace .admin-table th {
+  background: #29483d !important;
+}
+html.theme-dark #admin-workspace .admin-table td {
+  background: #142820 !important;
+}
