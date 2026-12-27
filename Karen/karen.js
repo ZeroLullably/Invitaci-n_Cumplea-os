@@ -184,6 +184,7 @@
   const login = widget.querySelector("#eliza-login");
   const menu = widget.querySelector("#eliza-menu");
   const chat = widget.querySelector("#eliza-chat");
+  const chatTitle = widget.querySelector("#eliza-chat-title");
   const codesOpen = widget.querySelector("#eliza-codes-open");
   const messagesOpen = widget.querySelector("#eliza-messages-open");
   const codeInput = widget.querySelector("#eliza-code");
