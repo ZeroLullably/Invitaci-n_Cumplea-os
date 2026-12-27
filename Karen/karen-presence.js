@@ -332,12 +332,16 @@
     const parts = selectedPath.split("/");
     if (parts.length !== 2) return;
     const [targetUid, targetSessionId] = parts;
+    let failedStep = "registrar el acceso privado (chatAccess)";
     const eventRef = db.ref(`eliza/reactions/${targetUid}/${targetSessionId}`).push();
-    eventRef.set({
-      action: "enter",
-      sender: (() => { try { return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen"; } catch (_) { return "Karen"; } })(),
-      createdAt: firebase.database.ServerValue.TIMESTAMP
-    }).then(() => registerChatController(selectedPath)).then(() => {
+    registerChatController(selectedPath).then(() => {
+      failedStep = "enviar el aviso de entrada (reactions)";
+      return eventRef.set({
+        action: "enter",
+        sender: (() => { try { return sessionStorage.getItem("eliza-mascot-unlocked") === "1" ? "Eliza" : "Karen"; } catch (_) { return "Karen"; } })(),
+        createdAt: firebase.database.ServerValue.TIMESTAMP
+      });
+    }).then(() => {
       remoteMode = true;
       if (typeof window.elizaStartChatRoom === "function") {
         window.elizaStartChatRoom(selectedPath);
@@ -355,8 +359,10 @@
       remoteStatus.textContent = `${currentControllerMascot()} está visitando: ${selectedLabel}.`;
       if (typeof window.elizaSay === "function") window.elizaSay(`¡${currentControllerMascot()} ya se coló! Ahora puede hacer travesuras aquí.`);
     }).catch(error => {
-      remoteStatus.textContent = "No se pudo entrar. Revisa las reglas de Firebase.";
-      console.error("Karen remote enter:", error);
+      const code = String(error && error.code || "sin código");
+      const detail = String(error && error.message || error || "Error desconocido");
+      remoteStatus.textContent = `Firebase rechazó el paso: ${failedStep}. (${code})`;
+      console.error("Karen remote enter:", { step: failedStep, code, message: detail, error });
     });
   });
 
