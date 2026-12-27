@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero Lullably · Música ambiental</title>
+<style>
+:root{color-scheme:dark;font-family:Georgia,serif;background:#17151b;color:#f5edf5}*{box-sizing:border-box}body{margin:0;padding:22px;background:radial-gradient(circle at top,#393044,#17151b 72%);min-height:100vh}.player{max-width:430px;margin:auto;padding:20px;border:1px solid #75627c;border-radius:18px;background:#211d27;box-shadow:0 12px 35px #0006}.eyebrow{font:10px Arial,sans-serif;letter-spacing:2px;color:#c9a9d6}.title{font-size:21px;margin:8px 0 3px}.artist,.hint{font:12px Arial,sans-serif;color:#c5b9c9}.disc{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#9b78a7,#43354e);font-size:28px;float:right;margin-top:-12px}.controls{display:flex;justify-content:center;align-items:center;gap:22px;margin:18px 0}.controls button{border:0;border-radius:50%;width:42px;height:42px;background:#51415c;color:white;font-size:18px;cursor:pointer}.controls .main{width:54px;height:54px;background:#a27eaf;color:#17121a}input{width:100%;accent-color:#c39bcf}label{display:block;font:11px Arial,sans-serif;color:#c5b9c9;margin:12px 0 5px}.times{display:flex;justify-content:space-between;font:11px Arial,sans-serif;color:#c5b9c9}.status{font:11px Arial,sans-serif;color:#d8c5df;margin:14px 0 0;min-height:14px}.hint{line-height:1.45;margin-top:12px}
+</style>
+</head>
+<body><main class="player">
+<div class="eyebrow">ZERO LULLABLY · MÚSICA AMBIENTAL</div><div class="disc">♫</div>
+<div class="title" id="title">Chill Vlog Beats</div><div class="artist" id="artist">Alex Morgan</div>
+<label for="seek">PROGRESO</label><input id="seek" type="range" min="0" max="100" value="0" step="0.1"><div class="times"><span id="current">0:00</span><span id="duration">0:00</span></div>
+<div class="controls"><button id="prev" title="Anterior">|◀</button><button id="play" class="main" title="Reproducir">▶</button><button id="next" title="Siguiente">▶|</button></div>
+<label for="volume">VOLUMEN</label><input id="volume" type="range" min="0" max="1" step="0.01" value="0.65">
+<p class="status" id="status">Este reproductor permanece abierto al navegar por las secciones.</p>
+<p class="hint">Puedes minimizar esta ventana, pero no la cierres si quieres que la música continúe.</p>
+</main><script src="reproductor.js"></script></body></html>

@@ -87,76 +87,83 @@
     const duration = document.getElementById('lofi-duration');
     const volume = document.getElementById('lofi-volume');
     const message = document.getElementById('lofi-message');
-    const audio = new Audio();
-    audio.preload = 'metadata';
-    audio.volume = Number(localStorage.getItem(MUSIC_VOLUME_KEY) || 0.65);
-
-    let trackIndex = Math.max(0, Math.min(playlist.length - 1, Number(sessionStorage.getItem(MUSIC_TRACK_KEY) || 0)));
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('zero-lullably-persistent-music') : null;
+    const sectionPrefix = /\/(Admin|Asistencia|Detalles|Extras|Ingredientes)\//.test(location.pathname) ? '../' : './';
+    const playerUrl = new URL(sectionPrefix + 'reproductor.html', document.baseURI);
+    let playerWindow = null;
+    let trackIndex = Math.max(0, Math.min(playlist.length - 1, Number(localStorage.getItem(MUSIC_TRACK_KEY) || 0)));
+    let isPlaying = false;
     let seeking = false;
 
-    volume.value = String(audio.volume);
+    volume.value = localStorage.getItem(MUSIC_VOLUME_KEY) || '0.65';
 
     function formatTime(seconds) {
       if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-      const mins = Math.floor(seconds / 60);
-      const secs = Math.floor(seconds % 60);
-      return mins + ':' + String(secs).padStart(2, '0');
+      return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
     }
 
-    function rememberPosition() {
-      sessionStorage.setItem(MUSIC_TRACK_KEY, String(trackIndex));
-      if (Number.isFinite(audio.currentTime)) {
-        sessionStorage.setItem(MUSIC_TIME_KEY, String(audio.currentTime));
-      }
+    function sendCommand(type, extra = {}) {
+      const messageData = { type, ...extra };
+      if (channel) channel.postMessage(messageData);
+      try {
+        if (playerWindow && !playerWindow.closed && playerWindow.lofiPersistentCommand) {
+          playerWindow.lofiPersistentCommand(messageData);
+        }
+      } catch (_) {}
     }
+
+    function openPersistentPlayer(autoplay = false, initialCommand = '') {
+      try {
+        const params = new URLSearchParams();
+        if (autoplay) params.set('autoplay', '1');
+        if (initialCommand) params.set('cmd', initialCommand);
+        playerWindow = window.open(playerUrl.href + (params.toString() ? '?' + params.toString() : ''), 'ZeroLullablyPersistentMusic', 'popup=yes,width=390,height=360,resizable=yes');
+      } catch (_) { playerWindow = null; }
+      if (!playerWindow) {
+        message.textContent = 'Permite las ventanas emergentes para mantener la música entre secciones.';
+        return false;
+      }
+      message.textContent = 'Reproductor independiente abierto. Déjalo abierto al cambiar de sección.';
+      return true;
+    }
+
+    function updatePlayerState(state) {
+      if (!state) return;
+      if (Number.isInteger(state.trackIndex)) trackIndex = Math.max(0, Math.min(playlist.length - 1, state.trackIndex));
+      const track = playlist[trackIndex];
+      title.textContent = track.title;
+      artist.textContent = track.artist;
+      isPlaying = !!state.playing;
+      playButton.textContent = isPlaying ? 'Ⅱ' : '▶';
+      playButton.setAttribute('aria-label', isPlaying ? 'Pausar' : 'Reproducir');
+      if (Number.isFinite(state.currentTime)) current.textContent = formatTime(state.currentTime);
+      if (Number.isFinite(state.duration)) {
+        duration.textContent = formatTime(state.duration);
+        if (!seeking && state.duration > 0) seek.value = String((state.currentTime / state.duration) * 100);
+      }
+      if (Number.isFinite(state.volume)) volume.value = String(state.volume);
+      message.textContent = state.message || (isPlaying ? 'Reproduciendo música ambiental.' : 'El reproductor independiente está en pausa.');
+      localStorage.setItem(MUSIC_TRACK_KEY, String(trackIndex));
+    }
+
+    if (channel) channel.addEventListener('message', event => {
+      if (event.data?.type === 'STATE') updatePlayerState(event.data.state);
+    });
+
+    try {
+      if (localStorage.getItem('karenLofiPopupActive') === 'true') {
+        playerWindow = window.open('', 'ZeroLullablyPersistentMusic');
+        if (playerWindow && playerWindow.location.href === 'about:blank') { playerWindow.close(); playerWindow = null; }
+        if (playerWindow) sendCommand('GET_STATE');
+      }
+    } catch (_) {}
 
     function renderTrack() {
       const track = playlist[trackIndex];
       title.textContent = track.title;
       artist.textContent = track.artist;
-      const sectionPrefix = /\/(Admin|Asistencia|Detalles|Extras|Ingredientes)\//.test(location.pathname) ? '../' : './';
-      audio.src = new URL(sectionPrefix + 'assets/music/' + track.file, document.baseURI).href;
-      audio.load();
-      seek.value = '0';
-      current.textContent = '0:00';
-      duration.textContent = '0:00';
-      playButton.textContent = '▶';
-      playButton.setAttribute('aria-label', 'Reproducir');
-      message.textContent = 'Presiona reproducir para comenzar.';
-      sessionStorage.setItem(MUSIC_TRACK_KEY, String(trackIndex));
-      const savedTime = Number(sessionStorage.getItem(MUSIC_TIME_KEY) || 0);
-      if (savedTime > 0) {
-        audio.addEventListener('loadedmetadata', function restorePosition() {
-          audio.removeEventListener('loadedmetadata', restorePosition);
-          if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(savedTime, Math.max(0, audio.duration - 1));
-        });
-      }
-    }
-
-    async function playAudio() {
-      try {
-        await audio.play();
-        playButton.textContent = 'Ⅱ';
-        playButton.setAttribute('aria-label', 'Pausar');
-        message.textContent = 'Reproduciendo música ambiental.';
-      } catch (error) {
-        message.textContent = 'El navegador bloqueó la reproducción. Presiona reproducir nuevamente.';
-      }
-    }
-
-    function pauseAudio() {
-      audio.pause();
-      playButton.textContent = '▶';
-      playButton.setAttribute('aria-label', 'Reproducir');
-      message.textContent = 'Música en pausa.';
-      rememberPosition();
-    }
-
-    function changeTrack(direction, autoplay) {
-      trackIndex = (trackIndex + direction + playlist.length) % playlist.length;
-      sessionStorage.setItem(MUSIC_TIME_KEY, '0');
-      renderTrack();
-      if (autoplay) playAudio();
+      seek.value = '0'; current.textContent = '0:00'; duration.textContent = '0:00';
+      localStorage.setItem(MUSIC_TRACK_KEY, String(trackIndex));
     }
 
     toggle.addEventListener('click', () => {
@@ -183,46 +190,32 @@
     });
 
     playButton.addEventListener('click', () => {
-      if (audio.paused) playAudio();
-      else pauseAudio();
-    });
-    document.getElementById('lofi-prev').addEventListener('click', () => changeTrack(-1, !audio.paused));
-    document.getElementById('lofi-next').addEventListener('click', () => changeTrack(1, !audio.paused));
-
-    audio.addEventListener('ended', () => changeTrack(1, true));
-    audio.addEventListener('timeupdate', () => {
-      if (!seeking && Number.isFinite(audio.duration) && audio.duration > 0) {
-        seek.value = String((audio.currentTime / audio.duration) * 100);
-        current.textContent = formatTime(audio.currentTime);
-        duration.textContent = formatTime(audio.duration);
+      if (!playerWindow || playerWindow.closed) {
+        try { playerWindow = window.open('', 'ZeroLullablyPersistentMusic'); if (playerWindow && playerWindow.location.href === 'about:blank') { playerWindow.close(); playerWindow = null; } } catch (_) { playerWindow = null; }
+        if (!playerWindow) openPersistentPlayer(true); else sendCommand(isPlaying ? 'PAUSE' : 'PLAY');
+        return;
       }
-      rememberPosition();
+      sendCommand(isPlaying ? 'PAUSE' : 'PLAY');
     });
-    audio.addEventListener('loadedmetadata', () => {
-      duration.textContent = formatTime(audio.duration);
+    document.getElementById('lofi-prev').addEventListener('click', () => {
+      if (!playerWindow || playerWindow.closed) { openPersistentPlayer(false, 'PREV'); return; }
+      sendCommand('PREV');
     });
-    audio.addEventListener('error', () => {
-      message.textContent = 'No se pudo cargar esta canción. Prueba con la siguiente.';
+    document.getElementById('lofi-next').addEventListener('click', () => {
+      if (!playerWindow || playerWindow.closed) { openPersistentPlayer(false, 'NEXT'); return; }
+      sendCommand('NEXT');
     });
 
-    seek.addEventListener('input', () => {
-      seeking = true;
-      if (Number.isFinite(audio.duration) && audio.duration > 0) {
-        current.textContent = formatTime((Number(seek.value) / 100) * audio.duration);
-      }
-    });
+    seek.addEventListener('input', () => { seeking = true; });
     seek.addEventListener('change', () => {
-      if (Number.isFinite(audio.duration) && audio.duration > 0) {
-        audio.currentTime = (Number(seek.value) / 100) * audio.duration;
-        rememberPosition();
-      }
+      sendCommand('SEEK', { percent: Number(seek.value) });
       seeking = false;
     });
     volume.addEventListener('input', () => {
-      audio.volume = Number(volume.value);
-      localStorage.setItem(MUSIC_VOLUME_KEY, String(audio.volume));
+      const value = Number(volume.value);
+      localStorage.setItem(MUSIC_VOLUME_KEY, String(value));
+      sendCommand('VOLUME', { volume: value });
     });
-
     document.addEventListener('click', (event) => {
       if (!widget.contains(event.target) && !options.hidden) {
         options.hidden = true;
