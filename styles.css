@@ -1029,3 +1029,11 @@ html.theme-dark .ingredient-card select {
   border-color:#729786 !important;
 }
 html.theme-dark .movie-card input::placeholder { color:#cbd5cf !important; }
+
+
+/* v59 — sello oscuro sin el recuadro verde del archivo JPG */
+html.theme-dark .assignment-preview-card .card-seal {
+  content: url("assets/images/tema-sello-oscuro-transparente.png") !important;
+  mix-blend-mode: normal !important;
+  background: transparent !important;
+}
