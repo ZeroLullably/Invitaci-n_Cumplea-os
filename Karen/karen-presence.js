@@ -68,6 +68,7 @@
   let app, db, ownUid, ownSessionId, ownRef;
   // Se comparte con el manejador del botón, que vive fuera del callback de autenticación.
   let registerChatController = null;
+  let unregisterChatController = null;
   let visitorName = "";
   let selectedPath = "";
   let selectedLabel = "";
@@ -301,9 +302,13 @@
     // Avisar al invitado antes de desactivar localmente la conexión.
     pushRemoteEvent({ action: "leave" });
     if (selectedPath && db && isMascotController()) {
-      unregisterChatController(selectedPath).catch(error => {
-        console.warn("No se pudo retirar este controlador del chat:", error);
-      });
+      if (typeof unregisterChatController === "function") {
+        unregisterChatController(selectedPath).catch(error => {
+          console.warn("No se pudo retirar este controlador del chat:", error);
+        });
+      } else {
+        console.warn("El registro de salida todavía no está disponible; se cerrará la conexión local.");
+      }
     }
     stopChatRoomIfAvailable();
     remoteMode = false;
@@ -434,15 +439,15 @@
         });
       };
 
-      function unregisterChatController(roomPath) {
+      unregisterChatController = function (roomPath) {
         const ref = accessRefFor(roomPath);
         return ref.transaction(current => {
           if (!current) return current;
           const access = current;
           const controllers = { ...(access.controllers || {}) };
           const roles = { ...(access.controllerRoles || {}) };
-          // Al salir de la conexión se retiran únicamente los roles de esta
-          // cuenta controladora; los demás UID conservan sus permisos.
+          // Al salir se retira únicamente esta cuenta controladora.
+          // Los demás controladores conservan sus permisos.
           delete roles[ownUid];
           delete controllers[ownUid];
           const active = Object.keys(controllers).length > 0;
@@ -454,7 +459,7 @@
             updatedAt: Date.now()
           };
         });
-      }
+      };
 
       function stopChatRoom() {
         if (chatRef && chatStarted) chatRef.off("child_added");
