@@ -3,7 +3,7 @@
   if (window.__karenSpaInstalled) return;
   window.__karenSpaInstalled = true;
   const sharedCss = href => /\/(styles\.css|fonts\.css|karen\.css|tarjetas\.css)$/i.test(new URL(href, location.href).pathname);
-  const pageScripts = /\/(admin\.js|peliculas\.js|musica\.js)$/i;
+  const pageScripts = /\/(admin\.js|peliculas\.js|musica\.js|recetario\.js)$/i;
   async function navigate(url, push = true) {
     const target = new URL(url, location.href);
     if (target.origin !== location.origin) return;
