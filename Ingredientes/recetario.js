@@ -20,8 +20,8 @@
       source: 'Instrucciones del empaque Betty Crocker (imagen proporcionada).',
       ingredients: [
         ['Mezcla preparada para galletas Betty Crocker', '1 paquete'],
-        ['Mantequilla ablandada', 'Cantidad indicada en el empaque'],
-        ['Huevo', 'Cantidad indicada en el empaque']
+        ['Mantequilla ablandada', '1 barra (90 g)'],
+        ['Huevo', '1 pieza']
       ],
       steps: [
         'Precalienta el horno a 190 °C (176 °C si utilizas charolas antiadherentes).',
@@ -30,7 +30,7 @@
         'Hornea siguiendo el tiempo indicado en el empaque, o hasta que los bordes tengan un color ligeramente dorado.',
         'Deja enfriar 1 minuto antes de retirar las galletas de la charola. Después, deja que se enfríen completamente.'
       ],
-      note: 'La imagen no muestra las cantidades exactas de mantequilla y huevo; utiliza las que aparecen en el empaque de tu mezcla.'
+      note: 'Para esta preparación utiliza 1 barra de mantequilla (90 g) y 1 huevo.'
     },
     {
       title: 'Cupcakes Betty Crocker',
