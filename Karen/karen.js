@@ -7,11 +7,12 @@
   // karen.js siempre vive en /Karen/, así que su carpeta padre es la raíz del sitio.
   const siteRoot = new URL("../", base);
   const expression = name => {
-    const aliases = { crying: "criying", embarrassed: "embarased" };
-    const file = aliases[name] || name;
-    const folder = document.documentElement.classList.contains("theme-dark")
-      ? "assets/expressions-dark"
-      : "assets/expressions";
+    const isDark = document.documentElement.classList.contains("theme-dark");
+    // Los archivos del tema claro tienen los nombres correctos; en el tema
+    // oscuro se conservaron dos nombres históricos con errores tipográficos.
+    const darkAliases = { crying: "criying", embarrassed: "embarased" };
+    const file = isDark ? (darkAliases[name] || name) : name;
+    const folder = isDark ? "assets/expressions-dark" : "assets/expressions";
     return new URL(`${folder}/${file}.png`, base).href;
   };
   const navFaces = {
