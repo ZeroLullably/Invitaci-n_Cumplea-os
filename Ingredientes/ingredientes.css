@@ -196,7 +196,7 @@
    RECETARIO BAKING PARTY
    ===================================================== */
 #baking-recipe-book[hidden] { display:none !important; }
-#baking-recipe-book { width:100%; max-width:520px; margin:58px auto 0; box-sizing:border-box; }
+#baking-recipe-book { width:100%; max-width:780px; margin:58px auto 0; box-sizing:border-box; }
 .recipe-book-section { width:100%; margin-left:auto; margin-right:auto; text-align:center; }
 .recipe-book-divider { color:#b89b4a; font-size:28px; margin-bottom:10px; }
 .recipe-book-kicker { margin:0 0 8px !important; color:#9b8954; font-size:12px; letter-spacing:3px; }
@@ -216,11 +216,11 @@
 .recipe-source { margin:0 0 7px !important; font-size:13px; color:#887c63; }
 .recipe-yield { margin:0 0 18px !important; font-size:13px; }
 .recipe-content h4 { margin:18px 0 9px; color:#657347; font-family:Georgia,serif; font-size:18px; }
-.recipe-ingredients { border:1px solid #e4dcc8; border-radius:10px; overflow:hidden; }
-.recipe-ingredients > div { display:grid; grid-template-columns:1fr auto; gap:12px; padding:9px 12px; border-bottom:1px solid #e9e2d4; font-size:14px; text-align:center; }
+.recipe-ingredients { width:90%; max-width:620px; margin:0 auto; border:1px solid #e4dcc8; border-radius:10px; overflow:hidden; }
+.recipe-ingredients > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:9px 12px; border-bottom:1px solid #e9e2d4; font-size:14px; text-align:left; }
 .recipe-ingredients > div:last-child { border-bottom:0; }
-.recipe-ingredients strong { font-weight:600; white-space:nowrap; }
-.recipe-steps { margin:0; padding:0; list-style-position:inside; text-align:center; }
+.recipe-ingredients strong { font-weight:600; white-space:nowrap; text-align:right; }
+.recipe-steps { margin:0; padding:0 0 0 1.4em; list-style-position:outside; text-align:justify; }
 .recipe-steps li { padding:4px 0; line-height:1.55; font-size:14px; }
 .recipe-note { margin:15px 0 0 !important; padding:11px 13px; border-left:3px solid #c8b477; border-radius:0 9px 9px 0; background:#f4f0e4; font-size:13px; line-height:1.55; }
 .recipe-book-footer { margin:22px auto 0 !important; color:#93845c; font-size:13px; letter-spacing:.5px; }
@@ -235,9 +235,12 @@ html.theme-dark .recipe-ingredients { border-color:#65745d; }
 html.theme-dark .recipe-ingredients > div { border-color:#46594b; }
 html.theme-dark .recipe-note { background:#263b30; border-left-color:#c8b477; color:#f1eee3; }
 @media (max-width:600px) {
-  #baking-recipe-book { width:100%; max-width:520px; margin-top:42px; }
+  #baking-recipe-book { width:100%; max-width:780px; margin-top:42px; }
   .recipe-card summary { gap:7px; padding:15px 38px 15px; }
   .recipe-title { font-size:17px; }
+  .recipe-ingredients { width:94%; }
+  .recipe-ingredients > div { gap:8px; padding:9px 10px; font-size:13px; }
+  .recipe-steps { padding-left:1.25em; }
   .recipe-chevron { top:11px; right:13px; }
   .recipe-content { padding:0 15px 17px; }
   .recipe-ingredients > div { font-size:13px; }
