@@ -14,35 +14,33 @@
 
   const recipes = [
     {
-      title: 'Galletas',
+      title: 'Galletas Betty Crocker',
       category: 'Galletas',
-      yield: 'Aproximadamente 24 galletas. Para dos docenas grandes, forma porciones con cucharaditas de masa.',
       ingredients: [
-        ['Mezcla de harina preparada', '1 paquete'],
+        ['Mezcla preparada para galletas Betty Crocker', '1 paquete'],
         ['Mantequilla ablandada', '1 barra (90 g)'],
         ['Huevo', '1 pieza']
       ],
       steps: [
         'Precalienta el horno a 190 °C (176 °C si utilizas charolas antiadherentes).',
-        'En un recipiente mediano, mezcla la harina preparada, la mantequilla ablandada y el huevo hasta formar una masa suave.',
+        'En un recipiente mediano, mezcla la preparación para galletas, la mantequilla ablandada y el huevo hasta formar una masa suave.',
         'Forma porciones con cucharaditas y colócalas en una charola para hornear, dejando aproximadamente 5 cm de separación. Para obtener 2 docenas de galletas grandes, forma porciones más abundantes con la masa.',
         'Hornea siguiendo el tiempo indicado en el empaque, o hasta que los bordes tengan un color ligeramente dorado.',
         'Deja enfriar 1 minuto antes de retirar las galletas de la charola. Después, deja que se enfríen completamente.'
       ],
     },
     {
-      title: 'Cupcakes',
+      title: 'Cupcakes Betty Crocker',
       category: 'Cupcakes',
-      yield: '',
       ingredients: [
-        ['Mezcla de harina preparada', '1 paquete'],
+        ['Mezcla preparada para pastel Betty Crocker', '1 paquete'],
         ['Agua', '1¼ taza'],
         ['Aceite vegetal', '½ taza'],
         ['Huevo', '3 piezas']
       ],
       steps: [
         'Precalienta el horno a 177 °C para moldes de metal o cristal, o a 163 °C si utilizas moldes antiadherentes. Coloca capacillos en el molde para cupcakes.',
-        'Mezcla en un recipiente la harina preparada, el agua, el aceite y los huevos.',
+        'Mezcla en un recipiente la preparación para pastel, el agua, el aceite y los huevos.',
         'Bate con batidora eléctrica a velocidad media o vigorosamente a mano durante 2 minutos. Raspa ocasionalmente las paredes del recipiente.',
         'Distribuye la mezcla entre los capacillos, llenándolos aproximadamente hasta la mitad o siguiendo la indicación del empaque.',
         'Hornea siguiendo las instrucciones del paquete para cupcakes o hasta que al insertar un palillo en el centro salga limpio.',
@@ -53,7 +51,6 @@
     {
       title: 'Betún de mantequilla',
       category: 'Decoración',
-      yield: '',
       ingredients: [
         ['Mantequilla sin sal, a temperatura ambiente', '½ taza (115 g)'],
         ['Extracto de vainilla', '1½ cucharaditas'],
@@ -83,14 +80,13 @@
         <span class="recipe-chevron" aria-hidden="true">⌄</span>
       </summary>
       <div class="recipe-content">
-        ${recipe.yield ? `<p class="recipe-yield">${escapeHtml(recipe.yield)}</p>` : ''}
         <h4>Ingredientes</h4>
         <div class="recipe-ingredients">${recipe.ingredients.map(([name, amount]) =>
           `<div><span>${escapeHtml(name)}</span><strong>${escapeHtml(amount)}</strong></div>`
         ).join('')}</div>
         <h4>Preparación</h4>
         <ol class="recipe-steps">${recipe.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
-        ${recipe.note ? `<p class="recipe-note"><strong>Nota:</strong> ${escapeHtml(recipe.note)}</p>` : ''}
+        ${recipe.note ? `<p class="recipe-note"><strong>Nota:</strong> ${escapeHtml(recipe.note)}</p>` : ""}
       </div>
     </details>`;
 
