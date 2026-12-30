@@ -23,14 +23,12 @@
 
 .ingredients-page .ingredient-card {
   box-sizing: border-box;
-  width: min(100%, 520px);
-  max-width: 520px !important;
+
+  width: min(100%, 680px);
+  max-width: 680px !important;
+
   margin: 28px auto 0 !important;
-  padding: 24px;
-  border: 1px solid var(--border-color, #dfd3ad) !important;
-  border-radius: 24px !important;
-  background: var(--card-bg, rgba(255, 252, 241, 0.88)) !important;
-  box-shadow: 0 10px 24px rgba(75, 67, 39, 0.08) !important;
+  padding: 30px;
 }
 
 .ingredients-page #guest-name {
