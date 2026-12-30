@@ -46,7 +46,6 @@
         'Hornea siguiendo las instrucciones del paquete para cupcakes o hasta que al insertar un palillo en el centro salga limpio.',
         'Deja enfriar 10 minutos antes de retirar los cupcakes del molde. Enfría completamente antes de colocar el betún.'
       ],
-      note: 'El tiempo de horneado depende del tamaño de los cupcakes y de la mezcla. Sigue el tiempo indicado en el empaque para cupcakes.'
     },
     {
       title: 'Betún de mantequilla',
@@ -64,7 +63,6 @@
         'Vierte la leche y bate durante otros 3 a 4 minutos.',
         'Agrega el colorante y bate durante 30 segundos más, o hasta conseguir la consistencia y el color deseados.'
       ],
-      note: 'El colorante es opcional. Agrégalo poco a poco hasta alcanzar el tono que quieras.'
     }
   ];
 
@@ -86,7 +84,7 @@
         ).join('')}</div>
         <h4>Preparación</h4>
         <ol class="recipe-steps">${recipe.steps.map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol>
-        ${recipe.note ? `<p class="recipe-note"><strong>Nota:</strong> ${escapeHtml(recipe.note)}</p>` : ""}
+        
       </div>
     </details>`;
 
