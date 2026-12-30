@@ -17,7 +17,6 @@
       title: 'Galletas Betty Crocker',
       category: 'Galletas',
       yield: 'Aproximadamente 24 galletas. Para dos docenas grandes, forma porciones con cucharaditas de masa.',
-      source: 'Instrucciones del empaque Betty Crocker.',
       ingredients: [
         ['Mezcla preparada para galletas Betty Crocker', '1 paquete'],
         ['Mantequilla ablandada', '1 barra (90 g)'],
@@ -36,7 +35,6 @@
       title: 'Cupcakes Betty Crocker',
       category: 'Cupcakes',
       yield: 'Rendimiento según el tamaño de los capacillos y las indicaciones del paquete.',
-      source: 'Instrucciones de preparación Betty Crocker.',
       ingredients: [
         ['Mezcla preparada para pastel Betty Crocker', '1 paquete'],
         ['Agua', '1¼ taza'],
@@ -57,7 +55,6 @@
       title: 'Betún de mantequilla',
       category: 'Decoración',
       yield: 'Cantidad según el grosor de la capa de betún y el tamaño de los cupcakes.',
-      source: 'Receta de betún de mantequilla.',
       ingredients: [
         ['Mantequilla sin sal, a temperatura ambiente', '½ taza (115 g)'],
         ['Extracto de vainilla', '1½ cucharaditas'],
@@ -87,7 +84,6 @@
         <span class="recipe-chevron" aria-hidden="true">⌄</span>
       </summary>
       <div class="recipe-content">
-        <p class="recipe-source"><strong>Fuente:</strong> ${escapeHtml(recipe.source)}</p>
         <p class="recipe-yield">${escapeHtml(recipe.yield)}</p>
         <h4>Ingredientes</h4>
         <div class="recipe-ingredients">${recipe.ingredients.map(([name, amount]) =>
